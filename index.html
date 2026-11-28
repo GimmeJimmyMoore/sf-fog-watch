@@ -320,7 +320,17 @@ const watchUrl = (id) => `https://www.youtube.com/watch?v=${id}`;
 // YouTube keeps a snapshot of each live stream and refreshes it about every 5 minutes.
 const SNAP_MS = 5 * 60 * 1000;
 const stillSrc = (id, size = "maxresdefault") => `https://i.ytimg.com/vi/${id}/${size}_live.jpg?t=${Math.floor(Date.now() / SNAP_MS)}`;
-const isLive = (i) => mode === "live" || liveOnes.has(i);
+// These channels set custom artwork (logos, play buttons) as their thumbnail, so YouTube never
+// offers a real snapshot of them. They always play live, even in Snapshots mode.
+const NO_SNAPSHOT = new Set([
+  "zAF1Lfp6cKQ", // Lake Merced (JLP's Weather Cam)
+  "G8RIAgPxaMc", // ABC7 San Francisco
+  "PDKGik7Np88", // Pier 23 Cafe
+  "CXYr04BWvmc", // ABC7 Bay Bridge
+  "_VqvVJfmyfs", // ABC7 Treasure Island
+  "BSWhGNXxT9A", // Mersea Bay View
+]);
+const isLive = (i) => mode === "live" || liveOnes.has(i) || NO_SNAPSHOT.has(streams[i].id);
 
 function frameHTML(s, i) {
   if (isLive(i)) return `
