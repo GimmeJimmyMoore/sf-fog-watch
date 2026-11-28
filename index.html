@@ -4,107 +4,221 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SF Fog Watch</title>
+<meta name="description" content="Is Karl in? Live San Francisco cams and fog conditions at a glance.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Caveat:wght@500;700&family=DM+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: slim conditions strip on top, then a dense wall of muted live cams. Single dark look, chosen for a video wall. */
+/* Layout: drifting fog behind everything; a big "Is Karl in?" answer, a coast-to-bay fog reach track, then cams as postcards. */
 :root {
-  --bg: #0d1114;
-  --panel: #151b20;
-  --line: #243038;
-  --fg: #dfe6ea;
-  --muted: #8796a0;
-  --fog: #b9c7cf;
-  --accent: #e0703a;        /* International Orange, the bridge's paint */
-  --clear: #5fbf8f;
-  --hazy: #d6b44a;
-  --foggy: #9fb4c4;
-  --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
-  color-scheme: dark;
+  --sky: #e6ecef;          /* fog-washed morning sky */
+  --sky-2: #d3dde2;
+  --paper: #fbfaf6;        /* postcard stock */
+  --ink: #1f2a30;
+  --ink-soft: #5b6b73;
+  --line: #c3cfd5;
+  --orange: #c0362c;       /* International Orange, as painted on the bridge */
+  --orange-ink: #a62d24;
+  --wisp: 255, 255, 255;   /* rgb for fog layers */
+  --shadow: 0 1px 2px rgba(31,42,48,.08), 0 8px 24px -12px rgba(31,42,48,.25);
+  --clear: #2f8a5f; --hazy: #b8871b; --foggy: #6e8796; --overcast: #7d878c;
+  --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --hand: "Caveat", "Bradley Hand", cursive;
+  --mono: "DM Mono", ui-monospace, Menlo, monospace;
+  --fog-density: .55;
 }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --sky: #141b22; --sky-2: #1b252e; --paper: #222c35; --ink: #e5ebee; --ink-soft: #93a4ad; --line: #34424d;
+  --orange: #f0643f; --orange-ink: #ff8a66; --wisp: 150, 170, 185;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 28px -12px rgba(0,0,0,.6);
+  --clear: #5fc08e; --hazy: #e0b54a; --foggy: #a9bfcc; --overcast: #8f9aa0; color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --sky: #141b22; --sky-2: #1b252e; --paper: #222c35; --ink: #e5ebee; --ink-soft: #93a4ad; --line: #34424d;
+  --orange: #f0643f; --orange-ink: #ff8a66; --wisp: 150, 170, 185;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 28px -12px rgba(0,0,0,.6);
+  --clear: #5fc08e; --hazy: #e0b54a; --foggy: #a9bfcc; --overcast: #8f9aa0; color-scheme: dark;
+}
+
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
-  background: var(--bg); color: var(--fg);
-  font: 14px/1.4 var(--display);
-  padding: 14px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px));
+  background: linear-gradient(180deg, var(--sky-2), var(--sky) 420px);
+  background-color: var(--sky);
+  color: var(--ink);
+  font: 15px/1.45 var(--display);
+  min-height: 100vh;
+  overflow-x: hidden;
 }
-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 12px; }
-h1 { font-size: 20px; font-weight: 600; margin: 0; letter-spacing: .01em; }
-h1 span { color: var(--accent); }
-.clock { font-family: var(--mono); color: var(--muted); font-size: 13px; }
+.wrap { position: relative; z-index: 1; max-width: 1500px; margin: 0 auto;
+  padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* Drifting fog */
+.fog { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; opacity: var(--fog-density); transition: opacity 3s ease; }
+.fog i { position: absolute; display: block; border-radius: 50%; filter: blur(40px);
+  background: radial-gradient(closest-side, rgba(var(--wisp), .9), rgba(var(--wisp), 0)); }
+.fog i:nth-child(1) { width: 70vw; height: 30vh; top: 4vh;  left: -30vw; animation: drift 90s linear infinite; }
+.fog i:nth-child(2) { width: 55vw; height: 24vh; top: 38vh; left: -20vw; animation: drift 120s linear infinite -40s; }
+.fog i:nth-child(3) { width: 80vw; height: 34vh; top: 66vh; left: -40vw; animation: drift 105s linear infinite -70s; }
+.fog i:nth-child(4) { width: 45vw; height: 20vh; top: 20vh; left: -25vw; animation: drift 140s linear infinite -15s; }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(160vw); } }
+@media (prefers-reduced-motion: reduce) { .fog i { animation: none; left: 10vw; } }
+
+/* Top bar */
+.topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.01em; font-size: 17px; }
+.brand svg { width: 30px; height: 30px; flex: none; }
+.clock { font-family: var(--mono); font-size: 13px; color: var(--ink-soft); }
 .controls { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; }
 button {
-  font: 500 13px var(--display); color: var(--fg); background: var(--panel);
-  border: 1px solid var(--line); border-radius: 4px; padding: 5px 10px; cursor: pointer;
+  font: 600 13px var(--display); color: var(--ink); background: var(--paper);
+  border: 1px solid var(--line); border-radius: 999px; padding: 6px 13px; cursor: pointer;
+  transition: border-color .15s, color .15s, transform .15s;
 }
-button:hover { border-color: var(--muted); }
-button:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+button:hover { border-color: var(--ink-soft); }
+button:active { transform: translateY(1px); }
+button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 
-/* Conditions strip */
-.wx { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 14px; }
-.station { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; display: grid; gap: 4px; min-width: 0; }
-.station .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.station .name { font-weight: 600; }
-.pill { font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; padding: 2px 7px; border-radius: 99px; border: 1px solid currentColor; white-space: nowrap; }
-.pill.clear { color: var(--clear); } .pill.overcast { color: var(--muted); } .pill.hazy { color: var(--hazy); } .pill.foggy { color: var(--foggy); background: rgba(159,180,196,.12); }
-.station .nums { font-family: var(--mono); font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 12px; font-variant-numeric: tabular-nums; }
-.station .nums b { color: var(--fg); font-weight: 500; }
-.wx-note { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
+/* Hero */
+.hero { padding-block: 34px 22px; display: grid; gap: 6px; }
+.ask { font-family: var(--hand); font-size: clamp(26px, 3.2vw, 36px); color: var(--ink-soft); line-height: 1; }
+.answer { margin: 0; font-weight: 800; letter-spacing: -.035em; line-height: .95;
+  font-size: clamp(44px, 8vw, 104px); text-wrap: balance; }
+.answer em { font-style: normal; color: var(--orange); }
+.sub { font-size: clamp(17px, 1.6vw, 21px); color: var(--ink-soft); max-width: 60ch; text-wrap: balance; margin: 6px 0 0; }
 
-/* Camera wall */
-.wall { display: grid; gap: 8px; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); }
-@media (max-width: 900px) { .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .wall { grid-template-columns: 1fr; } }
-.cam { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
-.cam.focus { grid-column: 1 / -1; }
-.frame { position: relative; aspect-ratio: 16 / 9; max-width: 100%; background: #000; }
+/* Fog reach track */
+.reach { margin-top: 18px; background: color-mix(in srgb, var(--paper) 82%, transparent);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px 14px; box-shadow: var(--shadow); }
+.reach-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.reach-head h2 { margin: 0; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .09em; color: var(--ink-soft); }
+.reach-head span { font-family: var(--hand); font-size: 20px; color: var(--ink-soft); }
+.track { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: relative; }
+.track::before { content: ""; position: absolute; left: 10%; right: 10%; top: 17px; height: 2px;
+  background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 11px); }
+.stop { position: relative; display: grid; justify-items: center; text-align: center; gap: 3px; padding: 0 4px; min-width: 0; }
+.dot { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--paper);
+  border: 2px solid var(--c, var(--line)); color: var(--c, var(--ink-soft)); position: relative; z-index: 1; }
+.dot svg { width: 20px; height: 20px; }
+.stop.foggy .dot { background: var(--c); color: var(--paper); }
+.stop .nm { font-weight: 600; font-size: 14px; margin-top: 4px; }
+.stop .st { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--c); }
+.stop .nums { font-family: var(--mono); font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums; line-height: 1.5; }
+.stop .nums b { color: var(--ink); font-weight: 500; }
+.clear { --c: var(--clear); } .hazy { --c: var(--hazy); } .foggy { --c: var(--foggy); } .overcast { --c: var(--overcast); }
+.ends { display: flex; justify-content: space-between; margin-top: 10px; font-family: var(--hand); font-size: 18px; color: var(--ink-soft); }
+.wx-note { font-size: 12px; color: var(--ink-soft); margin-top: 8px; }
+@media (max-width: 640px) {
+  .track { grid-template-columns: 1fr; gap: 10px; }
+  .track::before { left: 17px; right: auto; top: 18px; bottom: 18px; width: 2px; height: auto;
+    background: repeating-linear-gradient(180deg, var(--line) 0 6px, transparent 6px 11px); }
+  .stop { grid-template-columns: 36px 1fr; justify-items: start; text-align: left; column-gap: 12px; padding: 0; }
+  .stop .dot { grid-row: span 3; align-self: start; }
+  .stop .nm { margin-top: 0; }
+  .ends { display: none; }
+}
+
+/* Postcards */
+.wall-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 34px 0 14px; flex-wrap: wrap; }
+.wall-head h2 { margin: 0; font-size: clamp(24px, 2.4vw, 30px); font-weight: 800; letter-spacing: -.02em; }
+.wall-head p { margin: 0; font-family: var(--hand); font-size: 20px; color: var(--ink-soft); }
+.wall { display: grid; gap: 18px; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); }
+@media (max-width: 960px) { .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .wall { grid-template-columns: 1fr; } [data-cols] { display: none; } }
+.card { background: var(--paper); border-radius: 6px; padding: 10px 10px 8px; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; gap: 8px; min-width: 0; transition: transform .2s ease, box-shadow .2s ease; }
+.card:hover { transform: translateY(-2px) rotate(-.25deg); }
+.card.focus { grid-column: 1 / -1; }
+.card.focus:hover { transform: none; }
+.frame { position: relative; aspect-ratio: 16 / 9; max-width: 100%; background: #0c1114; border-radius: 3px; overflow: hidden; }
 .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.cam .bar { display: flex; align-items: center; gap: 8px; padding: 6px 8px; min-width: 0; }
-.cam .label { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cam .where { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cam .bar .spacer { flex: 1; }
-.cam .bar button { padding: 2px 7px; font-size: 12px; }
-.cam .bar a { color: var(--muted); font-size: 12px; text-decoration: none; white-space: nowrap; }
-.cam .bar a:hover { color: var(--fg); }
+.stamp { position: absolute; top: 8px; right: 8px; z-index: 1; pointer-events: none;
+  font: 500 10px var(--mono); letter-spacing: .1em; color: #fff; background: var(--orange);
+  padding: 3px 6px 3px 16px; border-radius: 3px; outline: 1.5px dashed rgba(255,255,255,.7); outline-offset: -4px; }
+.stamp::before { content: ""; position: absolute; left: 7px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: #fff; animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .stamp::before { animation: none; } .card, .card:hover { transition: none; transform: none; } }
+.caption { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0 2px; }
+.caption .txt { min-width: 0; flex: 1; display: grid; }
+.caption .label { font-family: var(--hand); font-weight: 700; font-size: 24px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.caption .where { font-size: 12px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.caption a { color: var(--ink-soft); font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.caption a:hover { color: var(--orange-ink); }
+.caption button { padding: 3px 10px; font-size: 12px; }
+
+footer { margin-top: 36px; color: var(--ink-soft); font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: space-between; }
+footer .sig { font-family: var(--hand); font-size: 20px; }
 
 /* Editor */
-dialog { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; width: min(720px, calc(100vw - 32px)); padding: 16px; }
-dialog::backdrop { background: rgba(0,0,0,.6); }
-dialog h2 { margin: 0 0 6px; font-size: 16px; }
-dialog p { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
-textarea { width: 100%; min-height: 280px; font: 12px/1.5 var(--mono); background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; padding: 8px; }
-.dlg-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 10px; }
-.dlg-actions .primary { border-color: var(--accent); color: var(--accent); }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+dialog { background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; width: min(720px, calc(100vw - 32px)); padding: 18px; box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(20,27,34,.45); backdrop-filter: blur(3px); }
+dialog h2 { margin: 0 0 6px; font-size: 20px; font-weight: 800; }
+dialog p { margin: 0 0 10px; color: var(--ink-soft); font-size: 13px; }
+textarea { width: 100%; min-height: 280px; font: 12px/1.6 var(--mono); background: var(--sky); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+.dlg-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; margin-top: 12px; }
+.dlg-actions .primary { background: var(--orange); border-color: var(--orange); color: #fff; }
 </style>
 </head>
 <body>
 
-<header>
-  <h1>SF <span>Fog</span> Watch</h1>
-  <div class="clock" id="clock"></div>
-  <div class="controls">
-    <button type="button" data-cols="2" id="cols2">2 across</button>
-    <button type="button" data-cols="3" id="cols3">3 across</button>
-    <button type="button" data-cols="4" id="cols4">4 across</button>
-    <button type="button" id="reload">Reload streams</button>
-    <button type="button" id="edit">Edit streams</button>
+<div class="fog" id="fog" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M6 28V9M26 28V9" stroke="var(--orange)" stroke-width="3" stroke-linecap="round"/>
+        <path d="M2 20c5 0 4-11 4-11 0 0 2 13 10 13s10-13 10-13 0 11 4 11" fill="none" stroke="var(--orange)" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M1 15c4-2 7 1 11-1s7 1 11-1 6 1 8 0" fill="none" stroke="var(--ink-soft)" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+      </svg>
+      SF Fog Watch
+    </div>
+    <div class="clock" id="clock"></div>
+    <div class="controls" role="group" aria-label="Layout">
+      <button type="button" data-cols="2" id="cols2">2 across</button>
+      <button type="button" data-cols="3" id="cols3">3 across</button>
+      <button type="button" data-cols="4" id="cols4">4 across</button>
+      <button type="button" id="reload">Reload cams</button>
+      <button type="button" id="edit">Edit cams</button>
+    </div>
+  </header>
+
+  <section class="hero" aria-live="polite">
+    <div class="ask">Is Karl in?</div>
+    <h1 class="answer" id="answer">Checking the sky…</h1>
+    <p class="sub" id="sub">Asking the weather stations from Pacifica to Oakland.</p>
+  </section>
+
+  <section class="reach" aria-label="How far the fog reaches">
+    <div class="reach-head">
+      <h2>How far Karl reaches</h2>
+      <span id="updated"></span>
+    </div>
+    <div class="track" id="track"></div>
+    <div class="ends"><span>← Pacific</span><span>East Bay →</span></div>
+    <div class="wx-note">Model estimates from Open-Meteo, refreshed every 10 minutes. "Fog" means visibility under 1 mile or the air within 2°F of its dew point. The cams below have the final word.</div>
+  </section>
+
+  <div class="wall-head">
+    <h2>Postcards from the fog</h2>
+    <p>live, muted, and mostly gray</p>
   </div>
-</header>
+  <main class="wall" id="wall"></main>
 
-<section class="wx" id="wx" aria-label="Current conditions">
-  <div class="wx-note">Loading current conditions…</div>
-</section>
-
-<main class="wall" id="wall"></main>
+  <footer>
+    <span>Cams via YouTube live streams. Weather via Open-Meteo.</span>
+    <span class="sig">Wish you were here. —K</span>
+  </footer>
+</div>
 
 <dialog id="dlg">
-  <h2>Edit streams</h2>
-  <p>One stream per line: <code>Label | Area | YouTube link or video ID</code>. Live stream IDs change when a channel restarts its stream, so paste a fresh link here if a tile goes dark.</p>
-  <textarea id="txt" spellcheck="false"></textarea>
+  <h2>Edit cams</h2>
+  <p>One cam per line: <code>Label | Area | YouTube link or video ID</code>. Live stream links change when a channel restarts its stream, so paste a fresh link here if a postcard goes dark. Changes are saved in this browser only.</p>
+  <textarea id="txt" spellcheck="false" aria-label="Cam list"></textarea>
   <div class="dlg-actions">
     <button type="button" id="reset">Restore defaults</button>
     <button type="button" id="cancel">Cancel</button>
@@ -116,7 +230,7 @@ textarea { width: 100%; min-height: 280px; font: 12px/1.5 var(--mono); backgroun
 // City and bay cams first (roughly west to east), Pacifica coast cams last.
 const DEFAULT_STREAMS = [
   { label: "Golden Gate Bridge", where: "Over the Marina", id: "46UxBBAzSaY" },
-  { label: "Castro Street", where: "Castro, under Twin Peaks", id: "A4wafwRprew" },
+  { label: "Castro Street", where: "Castro, under Twin Peaks", id: "YYObNRWhl-Y" }, // Castro Street Cam 1; this channel starts a new stream link every day
   { label: "San Francisco (ABC7)", where: "Embarcadero rooftop", id: "G8RIAgPxaMc" },
   { label: "Pier 39", where: "Fisherman's Wharf", id: "UCQivLGCx9c" },
   { label: "Pier 23 Cafe", where: "Embarcadero", id: "PDKGik7Np88" },
@@ -131,11 +245,11 @@ const DEFAULT_STREAMS = [
 
 // Weather points along the fog's usual path, coast to bay.
 const STATIONS = [
-  { name: "Pacifica coast", lat: 37.6138, lon: -122.4869 },
+  { name: "Pacifica", lat: 37.6138, lon: -122.4869 },
   { name: "Golden Gate", lat: 37.8199, lon: -122.4783 },
   { name: "Twin Peaks", lat: 37.7544, lon: -122.4477 },
   { name: "Downtown", lat: 37.7946, lon: -122.3999 },
-  { name: "East Bay (Oakland)", lat: 37.8044, lon: -122.2712 },
+  { name: "Oakland", lat: 37.8044, lon: -122.2712 },
 ];
 
 const store = {
@@ -149,6 +263,7 @@ let focused = null;
 
 const $ = (s) => document.querySelector(s);
 const wall = $("#wall");
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 function parseId(s) {
   s = s.trim();
@@ -156,10 +271,8 @@ function parseId(s) {
   if (m) return m[1];
   return /^[\w-]{11}$/.test(s) ? s : null;
 }
-
-function embedSrc(id) {
-  return `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1`;
-}
+const embedSrc = (id) => `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1`;
+const watchUrl = (id) => `https://www.youtube.com/watch?v=${id}`;
 
 function render() {
   wall.style.setProperty("--cols", cols);
@@ -167,18 +280,22 @@ function render() {
   wall.innerHTML = "";
   streams.forEach((s, i) => {
     const el = document.createElement("article");
-    el.className = "cam" + (focused === i ? " focus" : "");
+    el.className = "card" + (focused === i ? " focus" : "");
     el.innerHTML = `
-      <div class="frame"><iframe src="${embedSrc(s.id)}" title="${s.label} live cam" loading="lazy"
-        allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
-      <div class="bar">
-        <span class="label"></span><span class="where"></span><span class="spacer"></span>
-        <a href="https://www.youtube.com/watch?v=${s.id}" target="_blank" rel="noopener">YouTube ↗</a>
+      <div class="frame">
+        <span class="stamp">LIVE</span>
+        <iframe src="${embedSrc(s.id)}" title="${esc(s.label)} live cam" loading="lazy"
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+      </div>
+      <div class="caption">
+        <div class="txt"><span class="label">${esc(s.label)}</span><span class="where">${esc(s.where || "")}</span></div>
+        <a href="${watchUrl(s.id)}" target="_blank" rel="noopener">YouTube ↗</a>
         <button type="button">${focused === i ? "Shrink" : "Enlarge"}</button>
       </div>`;
-    el.querySelector(".label").textContent = s.label;
-    el.querySelector(".where").textContent = s.where || "";
-    el.querySelector("button").onclick = () => { focused = focused === i ? null : i; render(); if (focused === i) el.scrollIntoView({ block: "nearest" }); };
+    el.querySelector("button").onclick = () => {
+      focused = focused === i ? null : i; render();
+      if (focused === i) wall.children[i].scrollIntoView({ block: "nearest", behavior: "smooth" });
+    };
     wall.appendChild(el);
   });
 }
@@ -199,7 +316,7 @@ $("#save").onclick = () => {
     const parts = line.split("|").map(p => p.trim());
     const id = parseId(parts[parts.length - 1]);
     if (!id) continue;
-    next.push({ label: parts.length > 1 ? parts[0] : "Stream", where: parts.length > 2 ? parts[1] : "", id });
+    next.push({ label: parts.length > 1 ? parts[0] : "Cam", where: parts.length > 2 ? parts[1] : "", id });
   }
   streams = next; focused = null; store.set("sffog.streams", streams); dlg.close(); render();
 };
@@ -210,50 +327,75 @@ function tick() {
 }
 tick(); setInterval(tick, 15000);
 
-// Conditions from Open-Meteo (free, no key)
+// Conditions
+const ICON = {
+  foggy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h13M7 12h13M4 16h11M8 20h9"/></svg>',
+  hazy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 15a4 4 0 0 1 .5-8A5 5 0 0 1 17 8a3.5 3.5 0 0 1 .5 7"/><path d="M5 19h14"/></svg>',
+  overcast: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.4-9A5.5 5.5 0 0 1 17 9.5a4 4 0 0 1 0 8.5Z"/></svg>',
+  clear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+};
+const WORD = { foggy: "Fog", hazy: "Marine layer", overcast: "Overcast", clear: "Clear" };
+const WEIGHT = { foggy: 1, hazy: .7, overcast: .4, clear: .12 };
+
 function fogState(visMi, spreadF, cloud) {
-  if (visMi < 1 || spreadF <= 2) return ["foggy", "Fog"];
-  if (visMi < 5 || spreadF <= 5) return ["hazy", "Marine layer"];
-  if (cloud >= 85) return ["overcast", "Overcast"];
-  return ["clear", "Clear"];
+  if (visMi < 1 || spreadF <= 2) return "foggy";
+  if (visMi < 5 || spreadF <= 5) return "hazy";
+  if (cloud >= 85) return "overcast";
+  return "clear";
 }
+
+// Turns the five readings into Karl's headline.
+function verdict(states) {
+  const [pac, gg, tp, dt, oak] = states;
+  const fog = s => s === "foggy", wet = s => s === "foggy" || s === "hazy";
+  if (fog(oak) && fog(dt)) return ["<em>Yes.</em> He's everywhere.", "Fog from the coast clear across the bay to Oakland. Bring a jacket. Bring two."];
+  if (fog(dt) || fog(tp)) return ["<em>Yes.</em> He's over the hills.", "The fog has climbed past Twin Peaks and is spilling into the city. East Bay is holding out for now."];
+  if (fog(gg)) return ["<em>Yes.</em> Rolling through the Gate.", "Classic Karl: pouring in under the bridge. Downtown and the East Bay are still in the clear."];
+  if (fog(pac)) return ["<em>Lurking</em> on the coast.", "Thick on the Pacifica side, hasn't made it into the city yet. Keep an eye west."];
+  if (states.some(wet)) return ["<em>Sort of.</em> A marine layer.", "No proper fog, but a damp gray lid is hanging around. Typical San Francisco."];
+  if (states.filter(s => s === "overcast").length >= 3) return ["Not really. Just gray.", "Cloudy across the board, but no fog at ground level. Karl is on a coffee break."];
+  return ["<em>Nope.</em> Karl's out.", "Clear from the coast to the East Bay. Go outside before he changes his mind."];
+}
+
 async function loadWx() {
   const lat = STATIONS.map(s => s.lat).join(","), lon = STATIONS.map(s => s.lon).join(",");
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
     `&current=temperature_2m,relative_humidity_2m,dew_point_2m,cloud_cover,visibility,wind_speed_10m,wind_direction_10m` +
     `&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FLos_Angeles`;
-  const box = $("#wx");
+  const track = $("#track");
   try {
     const r = await fetch(url);
-    if (!r.ok) throw new Error(r.status);
+    if (!r.ok) throw new Error("the weather service answered " + r.status);
     let data = await r.json();
     if (!Array.isArray(data)) data = [data];
     const dirs = ["N","NE","E","SE","S","SW","W","NW"];
-    box.innerHTML = "";
+    const states = [];
+    track.innerHTML = "";
     data.forEach((d, i) => {
       const c = d.current, st = STATIONS[i];
       const visMi = c.visibility / 1609.34;
-      const spread = c.temperature_2m - c.dew_point_2m;
-      const [cls, word] = fogState(visMi, spread, c.cloud_cover);
+      const state = fogState(visMi, c.temperature_2m - c.dew_point_2m, c.cloud_cover);
+      states.push(state);
       const el = document.createElement("div");
-      el.className = "station";
+      el.className = "stop " + state;
       el.innerHTML = `
-        <div class="top"><span class="name">${st.name}</span><span class="pill ${cls}">${word}</span></div>
-        <div class="nums">
-          <span><b>${Math.round(c.temperature_2m)}°F</b></span>
-          <span>vis <b>${visMi >= 10 ? "10+" : visMi.toFixed(1)} mi</b></span>
-          <span>RH <b>${c.relative_humidity_2m}%</b></span>
-          <span>cloud <b>${c.cloud_cover}%</b></span>
-          <span>wind <b>${Math.round(c.wind_speed_10m)} ${dirs[Math.round(c.wind_direction_10m / 45) % 8]}</b></span>
-        </div>`;
-      box.appendChild(el);
+        <div class="dot">${ICON[state]}</div>
+        <div class="nm">${st.name}</div>
+        <div class="st">${WORD[state]}</div>
+        <div class="nums"><b>${Math.round(c.temperature_2m)}°F</b> · vis <b>${visMi >= 10 ? "10+" : visMi.toFixed(1)} mi</b><br>
+          RH <b>${c.relative_humidity_2m}%</b> · ${Math.round(c.wind_speed_10m)} mph ${dirs[Math.round(c.wind_direction_10m / 45) % 8]}</div>`;
+      track.appendChild(el);
     });
-    const note = document.createElement("div");
-    note.className = "wx-note";
-    note.textContent = `Model estimates from Open-Meteo, updated ${new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}. "Fog" means visibility under 1 mi or temperature within 2°F of the dew point. The cams are the ground truth.`;
-    box.appendChild(note);
+    const [head, sub] = verdict(states);
+    $("#answer").innerHTML = head;
+    $("#sub").textContent = sub;
+    const density = states.reduce((a, s) => a + WEIGHT[s], 0) / states.length;
+    document.documentElement.style.setProperty("--fog-density", density.toFixed(2));
+    $("#updated").textContent = "as of " + new Date().toLocaleTimeString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" });
   } catch (e) {
-    box.innerHTML = `<div class="wx-note">Couldn't load current conditions (${e.message}). The cams still work.</div>`;
+    $("#answer").innerHTML = "Can't tell right now.";
+    $("#sub").textContent = `Couldn't reach the weather service (${e.message}). The cams below still work, so look for yourself.`;
+    track.innerHTML = "";
   }
 }
 loadWx(); setInterval(loadWx, 10 * 60 * 1000);
