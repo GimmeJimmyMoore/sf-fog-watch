@@ -1,0 +1,74 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Caveat:wght@700&display=block">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body { position: relative; background: linear-gradient(180deg, #b9cbd5 0%, #d8e3e8 45%, #eef2f3 100%); font-family: "Bricolage Grotesque", sans-serif; color: #1f2a30; }
+  svg.scene { position: absolute; inset: 0; }
+  .text { position: absolute; left: 72px; top: 92px; width: 640px; }
+  .ask { font-family: "Caveat", cursive; font-weight: 700; font-size: 66px; color: #4d5f68; line-height: 1; transform: rotate(-2deg); transform-origin: left; }
+  h1 { margin: 10px 0 0; font-weight: 800; font-size: 124px; line-height: .9; letter-spacing: -.045em; }
+  h1 span { color: #c0362c; }
+  p { margin: 26px 0 0; font-size: 33px; font-weight: 500; color: #3d4c54; line-height: 1.25; }
+  .reach { position: absolute; left: 72px; bottom: 64px; display: flex; align-items: center; gap: 0; }
+  .reach i { width: 26px; height: 26px; border-radius: 50%; border: 4px solid #6e8796; background: #6e8796; display: block; }
+  .reach i.h { background: #eef2f3; border-color: #b8871b; }
+  .reach i.c { background: #eef2f3; border-color: #2f8a5f; }
+  .reach b { width: 54px; height: 0; border-top: 4px dashed #9fb1ba; display: block; }
+  .reach span { margin-left: 20px; font-family: "Caveat", cursive; font-size: 36px; color: #4d5f68; }
+</style></head>
+<body>
+<svg class="scene" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="soft" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="26"/></filter>
+    <filter id="softer" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="14"/></filter>
+    <linearGradient id="sea" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8aa3b0" stop-opacity="0"/><stop offset=".55" stop-color="#8aa3b0" stop-opacity=".6"/><stop offset="1" stop-color="#6d8796"/></linearGradient>
+  </defs>
+  <!-- distant headlands -->
+  <path d="M640 470 C 720 430 790 420 860 440 S 1010 400 1080 420 S 1170 440 1200 430 L1200 520 L640 520 Z" fill="#9fb3bd" opacity=".7"/>
+  <!-- water -->
+  <rect x="0" y="505" width="1200" height="125" fill="url(#sea)" opacity=".55"/>
+  <!-- main cable, from beyond the frame to the tower top and down to the deck -->
+  <path d="M1200 60 Q 1080 70 1000 60" fill="none" stroke="#c0362c" stroke-width="5"/>
+  <path d="M968 62 Q 800 330 640 452" fill="none" stroke="#c0362c" stroke-width="5"/>
+  <!-- suspenders -->
+  <g stroke="#c0362c" stroke-width="2" opacity=".7">
+    <line x1="940" y1="104" x2="940" y2="452"/><line x1="910" y1="150" x2="910" y2="452"/><line x1="880" y1="193" x2="880" y2="452"/>
+    <line x1="850" y1="233" x2="850" y2="452"/><line x1="820" y1="270" x2="820" y2="452"/><line x1="790" y1="305" x2="790" y2="452"/>
+    <line x1="760" y1="337" x2="760" y2="452"/><line x1="730" y1="366" x2="730" y2="452"/><line x1="700" y1="394" x2="700" y2="452"/>
+    <line x1="670" y1="421" x2="670" y2="452"/>
+    <line x1="1030" y1="66" x2="1030" y2="452"/><line x1="1070" y1="68" x2="1070" y2="452"/><line x1="1110" y1="68" x2="1110" y2="452"/><line x1="1150" y1="66" x2="1150" y2="452"/>
+  </g>
+  <!-- tower -->
+  <g fill="#c0362c">
+    <path d="M955 48 L 979 48 L 983 630 L 951 630 Z"/>
+    <path d="M1011 48 L 1035 48 L 1039 630 L 1007 630 Z"/>
+    <rect x="950" y="40" width="90" height="16" rx="2"/>
+    <rect x="953" y="112" width="84" height="12"/>
+    <rect x="952" y="200" width="86" height="13"/>
+    <rect x="951" y="300" width="88" height="14"/>
+    <rect x="950" y="440" width="92" height="20"/>
+  </g>
+  <!-- deck -->
+  <rect x="600" y="448" width="600" height="12" fill="#a92f26"/>
+  <!-- Karl: fog bank pouring over the deck and wrapping the tower -->
+  <g fill="#ffffff" filter="url(#soft)">
+    <ellipse cx="1080" cy="560" rx="360" ry="110" opacity=".95"/>
+    <ellipse cx="820" cy="520" rx="300" ry="80" opacity=".85"/>
+    <ellipse cx="560" cy="590" rx="420" ry="90" opacity=".9"/>
+    <ellipse cx="1000" cy="410" rx="230" ry="46" opacity=".75"/>
+    <ellipse cx="1150" cy="300" rx="140" ry="40" opacity=".6"/>
+  </g>
+  <g fill="#ffffff" filter="url(#softer)" opacity=".7">
+    <ellipse cx="900" cy="470" rx="200" ry="26"/>
+    <ellipse cx="1110" cy="430" rx="150" ry="22"/>
+  </g>
+</svg>
+
+<div class="text">
+  <div class="ask">Is Karl in?</div>
+  <h1>Karl<br><span>Cams</span></h1>
+  <p>Live San Francisco fog cams and conditions, coast to bay.</p>
+</div>
+<div class="reach"><i></i><b></b><i></i><b></b><i class="h"></i><b></b><i class="c"></i><b></b><i class="c"></i><span>Pacific → East Bay</span></div>
+</body></html>

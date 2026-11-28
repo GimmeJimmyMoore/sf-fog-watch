@@ -3,8 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SF Fog Watch</title>
-<meta name="description" content="Is Karl in? Live San Francisco cams and fog conditions at a glance.">
+<title>Karl Cams · Is Karl in?</title>
+<meta name="description" content="Is Karl in? Live San Francisco fog cams and conditions, coast to bay.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#c0362c">
+<!-- Link previews (iMessage, Slack, social) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Karl Cams">
+<meta property="og:title" content="Karl Cams · Is Karl in?">
+<meta property="og:description" content="Live San Francisco fog cams and conditions, coast to bay.">
+<meta property="og:url" content="https://gimmejimmymoore.github.io/sf-fog-watch/">
+<meta property="og:image" content="https://gimmejimmymoore.github.io/sf-fog-watch/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Karl Cams: the Golden Gate Bridge tower rising out of a fog bank">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Karl Cams · Is Karl in?">
+<meta name="twitter:description" content="Live San Francisco fog cams and conditions, coast to bay.">
+<meta name="twitter:image" content="https://gimmejimmymoore.github.io/sf-fog-watch/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Caveat:wght@500;700&family=DM+Mono:wght@400;500&display=swap">
@@ -69,7 +86,7 @@ body {
 /* Top bar */
 .topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.01em; font-size: 17px; }
-.brand svg { width: 30px; height: 30px; flex: none; }
+.brand img { width: 30px; height: 30px; flex: none; border-radius: 7px; }
 .clock { font-family: var(--mono); font-size: 13px; color: var(--ink-soft); }
 .controls { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; }
 button {
@@ -176,12 +193,8 @@ textarea { width: 100%; min-height: 280px; font: 12px/1.6 var(--mono); backgroun
 <div class="wrap">
   <header class="topbar">
     <div class="brand">
-      <svg viewBox="0 0 32 32" aria-hidden="true">
-        <path d="M6 28V9M26 28V9" stroke="var(--orange)" stroke-width="3" stroke-linecap="round"/>
-        <path d="M2 20c5 0 4-11 4-11 0 0 2 13 10 13s10-13 10-13 0 11 4 11" fill="none" stroke="var(--orange)" stroke-width="1.6" stroke-linecap="round"/>
-        <path d="M1 15c4-2 7 1 11-1s7 1 11-1 6 1 8 0" fill="none" stroke="var(--ink-soft)" stroke-width="2" stroke-linecap="round" opacity=".55"/>
-      </svg>
-      SF Fog Watch
+      <img src="icon.svg" alt="" width="30" height="30">
+      Karl Cams
     </div>
     <div class="clock" id="clock"></div>
     <div class="controls" role="group" aria-label="Layout">
