@@ -136,7 +136,13 @@ button[aria-pressed="true"] { background: var(--ink); color: var(--paper); borde
 .card.focus:hover { transform: none; }
 .frame { position: relative; aspect-ratio: 16 / 9; max-width: 100%; background: #0c1114; border-radius: 3px; overflow: hidden; }
 .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.stamp { position: absolute; top: 8px; right: 8px; z-index: 1; pointer-events: none;
+/* While a cam plays, a clear layer sits over it so YouTube's hover controls stay hidden.
+   It lifts whenever the cam isn't playing, so YouTube's own play button can be tapped. */
+.shield { position: absolute; inset: 0; z-index: 1; display: none; cursor: zoom-in; background: transparent; border: 0; padding: 0; border-radius: 0; }
+.card.playing .shield { display: block; }
+.card.focus .shield { cursor: zoom-out; }
+.shield:hover { border: 0; }
+.stamp { position: absolute; top: 8px; right: 8px; z-index: 2; pointer-events: none;
   font: 500 10px var(--mono); letter-spacing: .1em; color: #fff; background: var(--orange);
   padding: 3px 6px 3px 16px; border-radius: 3px; outline: 1.5px dashed rgba(255,255,255,.7); outline-offset: -4px; }
 .stamp::before { content: ""; position: absolute; left: 7px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: #fff; animation: pulse 2s ease-in-out infinite; }
@@ -229,6 +235,7 @@ textarea { width: 100%; min-height: 280px; font: 12px/1.6 var(--mono); backgroun
 <script>
 // City and bay cams first (roughly west to east), Pacifica coast cams last.
 const DEFAULT_STREAMS = [
+  { label: "Lake Merced & the Pacific", where: "West side, where the fog lands first", id: "zAF1Lfp6cKQ" },
   { label: "Golden Gate Bridge", where: "Over the Marina", id: "46UxBBAzSaY" },
   { label: "San Francisco (ABC7)", where: "Embarcadero rooftop", id: "G8RIAgPxaMc" },
   { label: "Pier 39", where: "Fisherman's Wharf", id: "UCQivLGCx9c" },
@@ -270,7 +277,8 @@ function parseId(s) {
   if (m) return m[1];
   return /^[\w-]{11}$/.test(s) ? s : null;
 }
-const embedSrc = (id) => `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1`;
+// controls=0 keeps the player chrome minimal; enablejsapi lets the page mute, play and watch each cam.
+const embedSrc = (id) => `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&playsinline=1&controls=0&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
 const watchUrl = (id) => `https://www.youtube.com/watch?v=${id}`;
 
 function render() {
@@ -283,6 +291,7 @@ function render() {
     el.innerHTML = `
       <div class="frame">
         <span class="stamp">LIVE</span>
+        <button type="button" class="shield" aria-label="${focused === i ? "Shrink" : "Enlarge"} ${esc(s.label)}"></button>
         <iframe src="${embedSrc(s.id)}" title="${esc(s.label)} live cam" loading="lazy"
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
       </div>
@@ -291,16 +300,47 @@ function render() {
         <a href="${watchUrl(s.id)}" target="_blank" rel="noopener">YouTube ↗</a>
         <button type="button">${focused === i ? "Shrink" : "Enlarge"}</button>
       </div>`;
-    el.querySelector("button").onclick = () => {
+    const toggle = () => {
       focused = focused === i ? null : i; render();
       if (focused === i) wall.children[i].scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
+    el.querySelector(".caption button").onclick = toggle;
+    el.querySelector(".shield").onclick = toggle;
     wall.appendChild(el);
   });
+  attachPlayers();
 }
 
+// YouTube player API: mute and start each cam, and track whether it is playing.
+// Phones often ignore autoplay on embeds; asking each player to play once it's ready
+// (and again when it scrolls into view) gets most of them going.
+const players = new Map();
+const seen = new IntersectionObserver((entries) => {
+  for (const e of entries) {
+    if (!e.isIntersecting) continue;
+    const p = players.get(e.target);
+    try { if (p && p.getPlayerState && p.getPlayerState() !== 1) { p.mute(); p.playVideo(); } } catch {}
+  }
+}, { threshold: 0.3 });
+
+function attachPlayers() {
+  players.clear(); seen.disconnect();
+  if (!(window.YT && YT.Player)) return;
+  wall.querySelectorAll(".card").forEach(card => {
+    const iframe = card.querySelector("iframe");
+    const p = new YT.Player(iframe, { events: {
+      onReady: (e) => { e.target.mute(); e.target.playVideo(); },
+      onStateChange: (e) => card.classList.toggle("playing", e.data === 1 || e.data === 3),
+    }});
+    players.set(card, p);
+    seen.observe(card);
+  });
+}
+window.onYouTubeIframeAPIReady = attachPlayers;
+(() => { const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(s); })();
+
 document.querySelectorAll("[data-cols]").forEach(b => b.onclick = () => { cols = +b.dataset.cols; store.set("sffog.cols", cols); render(); });
-$("#reload").onclick = () => wall.querySelectorAll("iframe").forEach(f => { const src = f.src; f.src = "about:blank"; setTimeout(() => f.src = src, 50); });
+$("#reload").onclick = () => render();
 
 // Editor
 const dlg = $("#dlg"), txt = $("#txt");
