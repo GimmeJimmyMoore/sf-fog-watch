@@ -113,11 +113,8 @@ textarea { width: 100%; min-height: 280px; font: 12px/1.5 var(--mono); backgroun
 </dialog>
 
 <script>
-// West-to-east-ish, so the marine layer's advance reads left to right.
+// City and bay cams first (roughly west to east), Pacifica coast cams last.
 const DEFAULT_STREAMS = [
-  { label: "Mori Point", where: "Pacifica coast", id: "iQ7XJDXYSMo" },
-  { label: "Pacifica Pier", where: "Pacifica coast", id: "3vqiXAw1Km4" },
-  { label: "Sharp Park Beach", where: "Pacifica coast", id: "lmec_rcEIL4" },
   { label: "Golden Gate Bridge", where: "Over the Marina", id: "46UxBBAzSaY" },
   { label: "Castro Street", where: "Castro, under Twin Peaks", id: "A4wafwRprew" },
   { label: "San Francisco (ABC7)", where: "Embarcadero rooftop", id: "G8RIAgPxaMc" },
@@ -127,6 +124,9 @@ const DEFAULT_STREAMS = [
   { label: "Treasure Island (ABC7)", where: "Mid-bay, looking at the city", id: "_VqvVJfmyfs" },
   { label: "Mersea Bay View", where: "Treasure Island", id: "BSWhGNXxT9A" },
   { label: "Ayala Cove", where: "Angel Island", id: "OIyy1ZmRryM" },
+  { label: "Mori Point", where: "Pacifica coast", id: "iQ7XJDXYSMo" },
+  { label: "Pacifica Pier", where: "Pacifica coast", id: "3vqiXAw1Km4" },
+  { label: "Sharp Park Beach", where: "Pacifica coast", id: "lmec_rcEIL4" },
 ];
 
 // Weather points along the fog's usual path, coast to bay.
