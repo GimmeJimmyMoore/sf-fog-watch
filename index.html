@@ -500,23 +500,35 @@ const ICON = {
 const WORD = { foggy: "Fog", hazy: "Marine layer", overcast: "Overcast", clear: "Clear" };
 const WEIGHT = { foggy: 1, hazy: .7, overcast: .4, clear: .12 };
 
+// Fog: can't see a mile, or the air is basically saturated.
+// Marine layer: hazy visibility, or damp air *under* a mostly cloudy sky (damp air alone,
+// common on hilltops on clear days, doesn't count).
 function fogState(visMi, spreadF, cloud) {
   if (visMi < 1 || spreadF <= 2) return "foggy";
-  if (visMi < 5 || spreadF <= 5) return "hazy";
+  if (visMi < 5 || (spreadF <= 4 && cloud >= 70)) return "hazy";
   if (cloud >= 85) return "overcast";
   return "clear";
 }
 
-// Turns the five readings into Karl's headline.
+const listNames = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+
+// Turns the five readings into Karl's headline. The headline follows the majority;
+// the line under it names any spots that differ.
 function verdict(states) {
   const [pac, gg, tp, dt, oak] = states;
-  const fog = s => s === "foggy", wet = s => s === "foggy" || s === "hazy";
+  const fog = s => s === "foggy";
+  const where = (st) => STATIONS.filter((_, i) => states[i] === st).map(s => s.name);
+  const hazy = where("hazy"), foggy = where("foggy"), gray = where("overcast");
+
   if (fog(oak) && fog(dt)) return ["<em>Yes.</em> He's everywhere.", "Fog from the coast clear across the bay to Oakland. Bring a jacket. Bring two."];
-  if (fog(dt) || fog(tp)) return ["<em>Yes.</em> He's over the hills.", "The fog has climbed past Twin Peaks and is spilling into the city. East Bay is holding out for now."];
-  if (fog(gg)) return ["<em>Yes.</em> Rolling through the Gate.", "Classic Karl: pouring in under the bridge. Downtown and the East Bay are still in the clear."];
-  if (fog(pac)) return ["<em>Lurking</em> on the coast.", "Thick on the Pacifica side, hasn't made it into the city yet. Keep an eye west."];
-  if (states.some(wet)) return ["<em>Sort of.</em> A marine layer.", "No proper fog, but a damp gray lid is hanging around. Typical San Francisco."];
-  if (states.filter(s => s === "overcast").length >= 3) return ["Not really. Just gray.", "Cloudy across the board, but no fog at ground level. Karl is on a coffee break."];
+  if (fog(dt) || fog(tp)) return ["<em>Yes.</em> He's over the hills.", `Fog at ${listNames(foggy)}. It has climbed past Twin Peaks and is spilling into the city.`];
+  if (fog(gg)) return ["<em>Yes.</em> Rolling through the Gate.", `Classic Karl: fog at ${listNames(foggy)}, pouring in under the bridge. Downtown is still in the clear.`];
+  if (fog(pac)) return ["<em>Lurking</em> on the coast.", "Thick on the Pacifica side, but it hasn't made it into the city yet. Keep an eye west."];
+  if (hazy.length >= 3) return ["<em>Sort of.</em> A marine layer.", `No proper fog, but a damp gray lid over ${listNames(hazy)}. Typical San Francisco.`];
+  if (gray.length + hazy.length >= 3) return ["Not really. Just gray.", hazy.length
+    ? `Cloudy across the board, with some marine haze at ${listNames(hazy)}. No fog at ground level.`
+    : "Cloudy across the board, but no fog at ground level. Karl is on a coffee break."];
+  if (hazy.length) return ["<em>Mostly no.</em> Just a wisp.", `Clear almost everywhere, with a bit of marine haze at ${listNames(hazy)}. Karl is thinking about it.`];
   return ["<em>Nope.</em> Karl's out.", "Clear from the coast to the East Bay. Go outside before he changes his mind."];
 }
 
