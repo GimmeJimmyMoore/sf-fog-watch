@@ -36,6 +36,7 @@ The one place that records how sfkarlcams.com is kept up, the rules it follows a
 - 2026-11-28: The weather request times out after 12 seconds and retries instead of sitting on "Checking the sky…".
 - 2026-11-29: Upkeep is a free daily check on GitHub plus a monthly review by Claude (scheduled task, 1st of each month, 10:38 AM Pacific).
 - 2026-11-29: The daily check finds a cam that's gone or has embedding turned off. It can only confirm that a cam is *live* with a YouTube API key (repo secret `YT_API_KEY`), because YouTube shows GitHub's computers a bot check, and the live preview image doesn't say when it was last updated.
+- 2026-11-29: YouTube API key added as the repo secret `YT_API_KEY` (Google Cloud project "Karl Cams", key limited to YouTube Data API v3). The daily check now confirms which cams are live.
 
 ## Open questions
 
