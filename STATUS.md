@@ -51,3 +51,4 @@ The one place that records how sfkarlcams.com is kept up, the rules it follows a
 
 Lines below are added by the daily check every Monday.
 
+- 2026-11-29 · daily check: all clear · 0 of 11 cams confirmed live
