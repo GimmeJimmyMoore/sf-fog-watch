@@ -1,6 +1,7 @@
 // Karl Cams widget for Scriptable (iPhone / iPad)
 // Shows the "Is Karl in?" headline from https://sfkarlcams.com at a glance.
-// Small: headline + fog track. Medium/Large: adds station names and temps.
+// Small: headline + fog track. Medium/Large: adds station names, temps and rain chances.
+// Weather data by Open-Meteo.com (CC BY 4.0).
 // Tap the widget to open Karl Cams.
 
 const SITE = "https://sfkarlcams.com";
@@ -16,8 +17,10 @@ const STATIONS = [
 
 // ---------- Headline logic (kept in step with the website) ----------
 
-function fogState(visMi, spreadF, cloud) {
-  if (visMi < 1 || spreadF <= 2) return "foggy";
+function fogState(visMi, spreadF, cloud, rainIn = 0) {
+  if (visMi < 1) return "foggy";
+  if (rainIn >= 0.004) return "rain";
+  if (spreadF <= 2) return "foggy";
   if (visMi < 5 || (spreadF <= 4 && cloud >= 70)) return "hazy";
   if (cloud >= 85) return "overcast";
   return "clear";
@@ -32,8 +35,11 @@ function verdict(states) {
   const [pac, gg, tp, dt, oak] = states;
   const fog = (s) => s === "foggy";
   const where = (st) => STATIONS.filter((_, i) => states[i] === st).map((s) => s.name);
-  const hazy = where("hazy"), foggy = where("foggy"), gray = where("overcast");
-  const v = (lead, rest, sub) => ({ lead, rest, sub });
+  const hazy = where("hazy"), foggy = where("foggy"), gray = where("overcast"), wet = where("rain");
+  const v = (lead, rest, sub) => ({ lead, rest, sub: wet.length && !rainOnly ? `${sub} Rain at ${listNames(wet)}.` : sub });
+  let rainOnly = false;
+
+  if (wet.length >= 3 && !foggy.length) { rainOnly = true; return v("Real rain.", "Not Karl.", `Raining at ${listNames(wet)}.`); }
 
   if (fog(oak) && fog(dt)) return v("Yes.", "He's everywhere.", "Fog from the coast clear across the bay to Oakland.");
   if (fog(dt) || fog(tp)) return v("Yes.", "He's over the hills.", `Fog at ${listNames(foggy)}, spilling into the city.`);
@@ -42,21 +48,25 @@ function verdict(states) {
   if (hazy.length >= 3) return v("Sort of.", "A marine layer.", `A damp gray lid over ${listNames(hazy)}.`);
   if (gray.length + hazy.length >= 3) return v("Not really.", "Just gray.", "Cloudy, but no fog at ground level.");
   if (hazy.length) return v("Mostly no.", "Just a wisp.", `A bit of marine haze at ${listNames(hazy)}.`);
+  if (wet.length) return v("Nope.", "Karl's out.", "No fog anywhere along the line.");
   return v("Nope.", "Karl's out.", "Clear from the coast to the East Bay.");
 }
 
 async function loadConditions() {
   const lat = STATIONS.map((s) => s.lat).join(","), lon = STATIONS.map((s) => s.lon).join(",");
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
-    `&current=temperature_2m,dew_point_2m,cloud_cover,visibility` +
-    `&temperature_unit=fahrenheit&timezone=America%2FLos_Angeles`;
+    `&current=temperature_2m,dew_point_2m,cloud_cover,visibility,precipitation` +
+    `&hourly=precipitation_probability&forecast_hours=6` +
+    `&temperature_unit=fahrenheit&precipitation_unit=inch&timezone=America%2FLos_Angeles`;
   let data = await new Request(url).loadJSON();
   if (!Array.isArray(data)) data = [data];
   return data.map((d) => {
     const c = d.current;
+    const probs = ((d.hourly && d.hourly.precipitation_probability) || []).filter((n) => Number.isFinite(n));
     return {
       temp: Math.round(c.temperature_2m),
-      state: fogState(c.visibility / 1609.34, c.temperature_2m - c.dew_point_2m, c.cloud_cover),
+      chance: probs.length ? Math.max(...probs) : 0,
+      state: fogState(c.visibility / 1609.34, c.temperature_2m - c.dew_point_2m, c.cloud_cover, c.precipitation || 0),
     };
   });
 }
@@ -73,8 +83,9 @@ const C = {
   hazy: Color.dynamic(new Color("#b8871b"), new Color("#e0b54a")),
   overcast: Color.dynamic(new Color("#7d878c"), new Color("#8f9aa0")),
   clear: Color.dynamic(new Color("#2f8a5f"), new Color("#5fc08e")),
+  rain: Color.dynamic(new Color("#2f6fa8"), new Color("#7fb4e6")),
 };
-const ICON = { foggy: "cloud.fog.fill", hazy: "cloud.fill", overcast: "smoke.fill", clear: "sun.max.fill" };
+const ICON = { rain: "cloud.rain.fill", foggy: "cloud.fog.fill", hazy: "cloud.fill", overcast: "smoke.fill", clear: "sun.max.fill" };
 
 function symbol(name, size, color, stack) {
   const sf = SFSymbol.named(name);
@@ -106,6 +117,11 @@ function addTrack(w, rows, family) {
       t.textColor = C.soft;
       t.centerAlignText();
       t.lineLimit = 1;
+      const wet = col.addText(r.state === "rain" ? "raining" : `${r.chance}% rain`);
+      wet.font = Font.mediumSystemFont(8);
+      wet.textColor = r.state === "rain" || r.chance >= 50 ? C.rain : C.soft;
+      wet.centerAlignText();
+      wet.lineLimit = 1;
     }
   });
 }
@@ -171,7 +187,7 @@ function build(family, rows, error) {
   when.font = Font.systemFont(9);
   when.textColor = C.soft;
   foot.addSpacer();
-  const brand = foot.addText("Karl Cams");
+  const brand = foot.addText(big ? "Karl Cams · weather by Open-Meteo.com" : "Open-Meteo.com");
   brand.font = Font.semiboldRoundedSystemFont(9);
   brand.textColor = C.soft;
   return w;

@@ -1,0 +1,10 @@
+/* Fonts hosted on sfkarlcams.com (latin subset), so visitors' browsers never contact Google.
+   Bricolage Grotesque, Caveat and DM Mono are under the SIL Open Font License 1.1 (see fonts/OFL.txt). */
+@font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 200 800; font-stretch: 100%; font-display: swap;
+  src: url(bricolage-grotesque.woff2) format("woff2"); }
+@font-face { font-family: "Caveat"; font-style: normal; font-weight: 400 700; font-display: swap;
+  src: url(caveat.woff2) format("woff2"); }
+@font-face { font-family: "DM Mono"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(dm-mono-400.woff2) format("woff2"); }
+@font-face { font-family: "DM Mono"; font-style: normal; font-weight: 500; font-display: swap;
+  src: url(dm-mono-500.woff2) format("woff2"); }
