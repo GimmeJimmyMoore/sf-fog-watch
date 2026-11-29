@@ -43,16 +43,17 @@
   --hand: "Caveat", "Bradley Hand", cursive;
   --mono: "DM Mono", ui-monospace, Menlo, monospace;
   --fog-density: .55;
+  --on-orange: #fff;       /* text on orange fills */
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --sky: #141b22; --sky-2: #1b252e; --paper: #222c35; --ink: #e5ebee; --ink-soft: #93a4ad; --line: #34424d;
-  --orange: #f0643f; --orange-ink: #ff8a66; --wisp: 150, 170, 185;
+  --orange: #f0643f; --orange-ink: #ff8a66; --wisp: 150, 170, 185; --on-orange: #141b22;
   --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 28px -12px rgba(0,0,0,.6);
   --clear: #5fc08e; --hazy: #e0b54a; --foggy: #a9bfcc; --overcast: #8f9aa0; color-scheme: dark;
 } }
 :root[data-theme="dark"] {
   --sky: #141b22; --sky-2: #1b252e; --paper: #222c35; --ink: #e5ebee; --ink-soft: #93a4ad; --line: #34424d;
-  --orange: #f0643f; --orange-ink: #ff8a66; --wisp: 150, 170, 185;
+  --orange: #f0643f; --orange-ink: #ff8a66; --wisp: 150, 170, 185; --on-orange: #141b22;
   --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 28px -12px rgba(0,0,0,.6);
   --clear: #5fc08e; --hazy: #e0b54a; --foggy: #a9bfcc; --overcast: #8f9aa0; color-scheme: dark;
 }
@@ -123,7 +124,8 @@ button[aria-pressed="true"] { background: var(--ink); color: var(--paper); borde
 .dot svg { width: 20px; height: 20px; }
 .stop.foggy .dot { background: var(--c); color: var(--paper); }
 .stop .nm { font-weight: 600; font-size: 14px; margin-top: 4px; }
-.stop .st { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--c); }
+/* Label text is mixed toward ink so it stays readable (4.5:1) on the pale card */
+.stop .st { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: color-mix(in srgb, var(--c) 70%, var(--ink)); }
 .stop .nums { font-family: var(--mono); font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums; line-height: 1.5; }
 .stop .nums b { color: var(--ink); font-weight: 500; }
 .clear { --c: var(--clear); } .hazy { --c: var(--hazy); } .foggy { --c: var(--foggy); } .overcast { --c: var(--overcast); }
@@ -151,14 +153,10 @@ button[aria-pressed="true"] { background: var(--ink); color: var(--paper); borde
 .card:hover { transform: translateY(-2px) rotate(-.25deg); }
 .card.focus { grid-column: 1 / -1; }
 .card.focus:hover { transform: none; }
-.frame { position: relative; aspect-ratio: 16 / 9; max-width: 100%; background: #0c1114; border-radius: 3px; overflow: hidden; }
+/* YouTube's rules: the player must be at least 200px tall and nothing may sit on top of it,
+   so the frame never shrinks below 200px and the LIVE tag lives in the caption. */
+.frame { position: relative; aspect-ratio: 16 / 9; min-height: 200px; max-width: 100%; background: #0c1114; border-radius: 3px; overflow: hidden; }
 .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-/* While a cam plays, a clear layer sits over it so YouTube's hover controls stay hidden.
-   It lifts whenever the cam isn't playing, so YouTube's own play button can be tapped. */
-.shield { position: absolute; inset: 0; z-index: 1; display: none; cursor: zoom-in; background: transparent; border: 0; padding: 0; border-radius: 0; }
-.card.playing .shield { display: block; }
-.card.focus .shield { cursor: zoom-out; }
-.shield:hover { border: 0; }
 /* Snapshot tiles: the whole picture is a button that opens that cam live */
 .still-btn { position: absolute; inset: 0; padding: 0; border: 0; border-radius: 0; background: #0c1114; cursor: pointer; display: block; }
 .still-btn:hover { border: 0; }
@@ -173,11 +171,14 @@ button[aria-pressed="true"] { background: var(--ink); color: var(--paper); borde
 /* Snapshots / Live video switch */
 .seg { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); }
 .seg button { border: 0; padding: 4px 12px; background: transparent; }
-.seg button[aria-pressed="true"] { background: var(--orange); color: #fff; }
+.seg button[aria-pressed="true"] { background: var(--orange); color: var(--on-orange); }
 .stamp { position: absolute; top: 8px; right: 8px; z-index: 2; pointer-events: none;
-  font: 500 10px var(--mono); letter-spacing: .1em; color: #fff; background: var(--orange);
+  font: 500 10px var(--mono); letter-spacing: .1em; color: var(--on-orange); background: var(--orange);
   padding: 3px 6px 3px 16px; border-radius: 3px; outline: 1.5px dashed rgba(255,255,255,.7); outline-offset: -4px; }
-.stamp::before { content: ""; position: absolute; left: 7px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: #fff; animation: pulse 2s ease-in-out infinite; }
+.stamp::before { content: ""; position: absolute; left: 7px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: currentColor; animation: pulse 2s ease-in-out infinite; }
+.caption .stamp { position: relative; top: -1px; right: auto; display: inline-block; margin-right: 7px; font-size: 9px; padding: 2px 5px 2px 14px; }
+.caption .stamp::before { left: 6px; }
+.stamp.snap { color: #fff; }
 @keyframes pulse { 50% { opacity: .25; } }
 @media (prefers-reduced-motion: reduce) { .stamp::before { animation: none; } .card, .card:hover { transition: none; transform: none; } }
 .caption { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0 2px; }
@@ -196,6 +197,7 @@ button[aria-pressed="true"] { background: var(--ink); color: var(--paper); borde
 footer { margin-top: 40px; color: var(--ink-soft); font-size: 13px; display: grid; gap: 12px; }
 footer .foot-line { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: space-between; align-items: baseline; }
 footer .sig { font-family: var(--hand); font-size: 20px; }
+.wx-note a, footer a:not(.widget-link) { color: inherit; font-weight: 600; text-underline-offset: 2px; }
 footer .widget-link { color: var(--orange-ink); font-weight: 600; text-decoration: none; white-space: nowrap; }
 footer .widget-link:hover { text-decoration: underline; }
 /* Owner tools, kept quiet down here */
@@ -213,7 +215,7 @@ dialog h2 { margin: 0 0 6px; font-size: 20px; font-weight: 800; }
 dialog p { margin: 0 0 10px; color: var(--ink-soft); font-size: 13px; }
 textarea { width: 100%; min-height: 280px; font: 12px/1.6 var(--mono); background: var(--sky); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
 .dlg-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; margin-top: 12px; }
-.dlg-actions .primary { background: var(--orange); border-color: var(--orange); color: #fff; }
+.dlg-actions .primary { background: var(--orange); border-color: var(--orange); color: var(--on-orange); }
 </style>
 </head>
 <body>
@@ -249,7 +251,7 @@ textarea { width: 100%; min-height: 280px; font: 12px/1.6 var(--mono); backgroun
     </div>
     <div class="track" id="track"></div>
     <div class="ends"><span>← Pacific</span><span>East Bay →</span></div>
-    <div class="wx-note">Model estimates from Open-Meteo, refreshed every 10 minutes. "Fog" means visibility under 1 mile or the air within 2°F of its dew point. The cams below have the final word.</div>
+    <div class="wx-note">Model estimates from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, refreshed every 10 minutes. "Fog" means visibility under 1 mile or the air within 2°F of its dew point. The cams below have the final word.</div>
   </section>
 
   <div class="wall-head">
@@ -261,7 +263,7 @@ textarea { width: 100%; min-height: 280px; font: 12px/1.6 var(--mono); backgroun
 
   <footer>
     <div class="foot-line">
-      <span>Cams via YouTube live streams. Weather via Open-Meteo. <a class="widget-link" href="widget/">Get the iPhone widget →</a></span>
+      <span>Cams are YouTube live streams, run by their owners. <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>); the fog calls are our own reading of it. <a href="privacy.html">Privacy &amp; terms</a> · <a class="widget-link" href="widget/">Get the iPhone widget →</a></span>
       <span class="sig">Wish you were here. —K</span>
     </div>
     <div class="tools" role="group" aria-label="Page tools">
@@ -320,14 +322,21 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
 
+// Saved lists come from this browser only; still drop anything that isn't a plain YouTube ID.
 let streams = store.get("sffog.streams", DEFAULT_STREAMS);
+if (!Array.isArray(streams)) streams = DEFAULT_STREAMS;
+streams = streams.filter(s => s && typeof s.id === "string" && /^[\w-]{11}$/.test(s.id));
+if (!streams.length) streams = DEFAULT_STREAMS;
 let cols = store.get("sffog.cols", 3);
 let focused = null;
 let showAll = false;
-// "stills" (default): YouTube's snapshot of each stream, refreshed every few minutes. Light on the computer.
-// "live": every cam plays, but only while it's on screen and the tab is in view.
+// YouTube allows only one player to start on its own at a time, so in both modes the one cam
+// most in view plays by itself and the rest wait for a tap.
+// "stills" (default): cams with real snapshots show YouTube's snapshot, refreshed every few minutes.
+// "live": every cam is a player.
 let mode = store.get("sffog.mode", "stills");
 const liveOnes = new Set(); // cams opened live from Snapshots mode
+const userIdx = new Set();  // cams the visitor started (tapped play, opened live or enlarged)
 
 const $ = (s) => document.querySelector(s);
 const wall = $("#wall");
@@ -339,8 +348,9 @@ function parseId(s) {
   if (m) return m[1];
   return /^[\w-]{11}$/.test(s) ? s : null;
 }
-// controls=0 keeps the player chrome minimal; enablejsapi lets the page mute, play and watch each cam.
-const embedSrc = (id) => `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&playsinline=1&controls=0&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+// youtube-nocookie.com is YouTube's privacy-enhanced mode. Players load paused; the page starts
+// one cam at a time (see pickAuto). enablejsapi lets the page mute, play and watch each cam.
+const embedSrc = (id) => `https://www.youtube-nocookie.com/embed/${id}?autoplay=0&mute=1&playsinline=1&controls=0&rel=0&iv_load_policy=3&disablekb=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
 const watchUrl = (id) => `https://www.youtube.com/watch?v=${id}`;
 
 // YouTube keeps a snapshot of each live stream and refreshes it about every 5 minutes.
@@ -357,8 +367,6 @@ const isLive = (i) => mode === "live" || liveOnes.has(i) || !REAL_SNAPSHOT.has(s
 
 function frameHTML(s, i) {
   if (isLive(i)) return `
-        <span class="stamp">LIVE</span>
-        <button type="button" class="shield" aria-label="${focused === i ? "Shrink" : "Enlarge"} ${esc(s.label)}"></button>
         <iframe src="${embedSrc(s.id)}" title="${esc(s.label)} live cam" loading="lazy"
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
   return `
@@ -380,7 +388,7 @@ function render() {
   document.querySelectorAll("[data-cols]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.cols === cols)));
   document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
   $("#wall-note").textContent = mode === "live"
-    ? "live, muted, and mostly gray"
+    ? "live, muted, and mostly gray · tap any cam to play it"
     : "snapshots refresh every 5 minutes · tap one to watch live";
   wall.innerHTML = "";
   // Show the featured cams first; the rest wait behind "See all cams".
@@ -400,12 +408,14 @@ function render() {
       <div class="frame">${frameHTML(s, i)}
       </div>
       <div class="caption">
-        <div class="txt"><span class="label">${esc(s.label)}</span><span class="where">${esc(s.where || "")}</span></div>
+        <div class="txt"><span class="label">${esc(s.label)}</span><span class="where">${isLive(i) ? '<span class="stamp">LIVE</span>' : ""}${esc(s.where || "")}</span></div>
         <a href="${watchUrl(s.id)}" target="_blank" rel="noopener">YouTube ↗</a>
         <button type="button">${focused === i ? "Shrink" : "Enlarge"}</button>
       </div>`;
     const toggle = () => {
-      focused = focused === i ? null : i; render();
+      focused = focused === i ? null : i;
+      if (focused === i) userIdx.add(i);  // enlarging a cam counts as asking to watch it
+      render();
       if (focused === i) wall.querySelector(`[data-i="${i}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
     el.querySelector(".caption button").onclick = toggle;
@@ -416,15 +426,14 @@ function render() {
 }
 
 function hookFrame(el, i, toggle) {
-  const shield = el.querySelector(".shield");
-  if (shield) shield.onclick = toggle;
   const still = el.querySelector(".still-btn");
   if (still) {
     hookStill(still.querySelector("img"));
     still.onclick = () => {           // open just this cam live, leave the rest as snapshots
-      liveOnes.add(i);
+      liveOnes.add(i); userIdx.add(i);
       el.classList.remove("playing");
       el.querySelector(".frame").innerHTML = frameHTML(streams[i], i);
+      el.querySelector(".where").insertAdjacentHTML("afterbegin", '<span class="stamp">LIVE</span>');
       hookFrame(el, i, toggle);
       attachPlayer(el);
     };
@@ -444,13 +453,31 @@ setInterval(() => {
 
 // YouTube player API for live cams: keep them muted, track whether each is playing,
 // and only let a cam play while it's on screen and this tab is in view.
+// YouTube's rules allow one player at a time to start on its own, and only once more than half
+// of it is visible. So the page starts just the cam most in view ("autoCard"); any other cam
+// plays only after the visitor taps it.
 const players = new Map();      // card -> player
 const pausedAt = new Map();     // card -> time we paused it
+const ratios = new Map();       // card -> how much of it is on screen (0 to 1)
+let autoCard = null;
+const byUser = (card) => userIdx.has(+card.dataset.i);
+
+function pickAuto() {
+  let best = null, bestR = 0.5;   // more than half visible, per YouTube's autoplay rule
+  ratios.forEach((r, card) => { if (players.has(card) && r > bestR) { best = card; bestR = r; } });
+  if (best === autoCard) return;
+  const prev = autoCard;
+  autoCard = best;
+  if (prev && !byUser(prev)) hold(prev);
+  if (best) resume(best);
+}
 
 function resume(card) {
   const p = players.get(card);
   if (!p || !p.playVideo || document.hidden || card.dataset.onscreen !== "1") return;
+  if (card !== autoCard && !byUser(card)) return;
   try {
+    card.dataset.pageStart = Date.now();
     p.mute(); p.playVideo();
     // After a long pause, jump back to the live edge instead of playing old footage.
     const t = pausedAt.get(card);
@@ -466,10 +493,17 @@ function hold(card) {
 
 const onscreen = new IntersectionObserver((entries) => {
   for (const e of entries) {
-    e.target.dataset.onscreen = e.isIntersecting ? "1" : "0";
-    e.isIntersecting ? resume(e.target) : hold(e.target);
+    const frame = e.target.querySelector(".frame") || e.target;
+    // How much of the player itself is visible, not the whole card
+    const fr = frame.getBoundingClientRect();
+    const vis = Math.max(0, Math.min(fr.bottom, innerHeight) - Math.max(fr.top, 0));
+    const r = fr.height ? vis / fr.height : 0;
+    ratios.set(e.target, r);
+    e.target.dataset.onscreen = r >= 0.15 ? "1" : "0";
+    r >= 0.15 ? resume(e.target) : hold(e.target);
   }
-}, { threshold: 0.15 });
+  pickAuto();
+}, { threshold: [0, 0.15, 0.3, 0.5, 0.6, 0.75, 0.9, 1] });
 
 document.addEventListener("visibilitychange", () => {
   players.forEach((_, card) => document.hidden ? hold(card) : resume(card));
@@ -478,15 +512,20 @@ document.addEventListener("visibilitychange", () => {
 function attachPlayer(card) {
   const iframe = card.querySelector("iframe");
   if (!iframe || !(window.YT && YT.Player)) return;
-  const p = new YT.Player(iframe, { events: {
-    onReady: () => { card.dataset.onscreen === "1" && !document.hidden ? resume(card) : hold(card); },
-    onStateChange: (e) => card.classList.toggle("playing", e.data === 1 || e.data === 3),
+  const p = new YT.Player(iframe, { host: "https://www.youtube-nocookie.com", events: {
+    onReady: () => { resume(card); pickAuto(); },
+    onStateChange: (e) => {
+      card.classList.toggle("playing", e.data === 1 || e.data === 3);
+      // Playing when the page didn't start it means the visitor tapped play
+      const pageJustStarted = Date.now() - (+card.dataset.pageStart || 0) < 5000;
+      if (e.data === 1 && card !== autoCard && !pageJustStarted) userIdx.add(+card.dataset.i);
+    },
   }});
   players.set(card, p);
 }
 
 function attachPlayers() {
-  players.clear(); pausedAt.clear(); onscreen.disconnect();
+  players.clear(); pausedAt.clear(); ratios.clear(); autoCard = null; onscreen.disconnect();
   wall.querySelectorAll(".card").forEach(card => { onscreen.observe(card); attachPlayer(card); });
 }
 window.onYouTubeIframeAPIReady = attachPlayers;
@@ -495,7 +534,7 @@ window.onYouTubeIframeAPIReady = attachPlayers;
 document.querySelectorAll("[data-cols]").forEach(b => b.onclick = () => { cols = +b.dataset.cols; store.set("sffog.cols", cols); render(); });
 document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => {
   if (b.dataset.mode === mode) return;
-  mode = b.dataset.mode; store.set("sffog.mode", mode); liveOnes.clear(); render();
+  mode = b.dataset.mode; store.set("sffog.mode", mode); liveOnes.clear(); userIdx.clear(); render();
 });
 $("#reload").onclick = () => render();
 $("#more").onclick = () => {
@@ -594,8 +633,8 @@ async function loadWx() {
         <div class="dot">${ICON[state]}</div>
         <div class="nm">${st.name}</div>
         <div class="st">${WORD[state]}</div>
-        <div class="nums"><b>${Math.round(c.temperature_2m)}°F</b> · vis <b>${visMi >= 10 ? "10+" : visMi.toFixed(1)} mi</b><br>
-          RH <b>${c.relative_humidity_2m}%</b> · ${Math.round(c.wind_speed_10m)} mph ${dirs[Math.round(c.wind_direction_10m / 45) % 8]}</div>`;
+        <div class="nums"><b>${Math.round(+c.temperature_2m)}°F</b> · vis <b>${visMi >= 10 ? "10+" : visMi.toFixed(1)} mi</b><br>
+          RH <b>${Math.round(+c.relative_humidity_2m)}%</b> · ${Math.round(+c.wind_speed_10m)} mph ${dirs[Math.round(+c.wind_direction_10m / 45) % 8] || ""}</div>`;
       track.appendChild(el);
     });
     const [head, sub] = verdict(states);
