@@ -1,0 +1,199 @@
+// Karl Cams widget for Scriptable (iPhone / iPad)
+// Shows the "Is Karl in?" headline from https://sfkarlcams.com at a glance.
+// Small: headline + fog track. Medium/Large: adds station names and temps.
+// Tap the widget to open Karl Cams.
+
+const SITE = "https://sfkarlcams.com";
+
+// Weather points along the fog's usual path, coast to bay (same as the site).
+const STATIONS = [
+  { name: "Pacifica", short: "Coast", lat: 37.6138, lon: -122.4869 },
+  { name: "Golden Gate", short: "Gate", lat: 37.8199, lon: -122.4783 },
+  { name: "Twin Peaks", short: "Peaks", lat: 37.7544, lon: -122.4477 },
+  { name: "Downtown", short: "City", lat: 37.7946, lon: -122.3999 },
+  { name: "Oakland", short: "Oak", lat: 37.8044, lon: -122.2712 },
+];
+
+// ---------- Headline logic (kept in step with the website) ----------
+
+function fogState(visMi, spreadF, cloud) {
+  if (visMi < 1 || spreadF <= 2) return "foggy";
+  if (visMi < 5 || (spreadF <= 4 && cloud >= 70)) return "hazy";
+  if (cloud >= 85) return "overcast";
+  return "clear";
+}
+
+function listNames(a) {
+  return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+}
+
+// Returns { lead, rest, sub }: lead is the orange word, rest the black words.
+function verdict(states) {
+  const [pac, gg, tp, dt, oak] = states;
+  const fog = (s) => s === "foggy";
+  const where = (st) => STATIONS.filter((_, i) => states[i] === st).map((s) => s.name);
+  const hazy = where("hazy"), foggy = where("foggy"), gray = where("overcast");
+  const v = (lead, rest, sub) => ({ lead, rest, sub });
+
+  if (fog(oak) && fog(dt)) return v("Yes.", "He's everywhere.", "Fog from the coast clear across the bay to Oakland.");
+  if (fog(dt) || fog(tp)) return v("Yes.", "He's over the hills.", `Fog at ${listNames(foggy)}, spilling into the city.`);
+  if (fog(gg)) return v("Yes.", "Rolling through the Gate.", `Fog at ${listNames(foggy)}. Downtown is still clear.`);
+  if (fog(pac)) return v("Lurking", "on the coast.", "Thick in Pacifica, not in the city yet.");
+  if (hazy.length >= 3) return v("Sort of.", "A marine layer.", `A damp gray lid over ${listNames(hazy)}.`);
+  if (gray.length + hazy.length >= 3) return v("Not really.", "Just gray.", "Cloudy, but no fog at ground level.");
+  if (hazy.length) return v("Mostly no.", "Just a wisp.", `A bit of marine haze at ${listNames(hazy)}.`);
+  return v("Nope.", "Karl's out.", "Clear from the coast to the East Bay.");
+}
+
+async function loadConditions() {
+  const lat = STATIONS.map((s) => s.lat).join(","), lon = STATIONS.map((s) => s.lon).join(",");
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+    `&current=temperature_2m,dew_point_2m,cloud_cover,visibility` +
+    `&temperature_unit=fahrenheit&timezone=America%2FLos_Angeles`;
+  let data = await new Request(url).loadJSON();
+  if (!Array.isArray(data)) data = [data];
+  return data.map((d) => {
+    const c = d.current;
+    return {
+      temp: Math.round(c.temperature_2m),
+      state: fogState(c.visibility / 1609.34, c.temperature_2m - c.dew_point_2m, c.cloud_cover),
+    };
+  });
+}
+
+// ---------- Look ----------
+
+const C = {
+  bgTop: Color.dynamic(new Color("#d3dde2"), new Color("#1b252e")),
+  bgBottom: Color.dynamic(new Color("#eef2f3"), new Color("#141b22")),
+  ink: Color.dynamic(new Color("#1f2a30"), new Color("#e5ebee")),
+  soft: Color.dynamic(new Color("#5b6b73"), new Color("#93a4ad")),
+  orange: Color.dynamic(new Color("#c0362c"), new Color("#f0643f")),
+  foggy: Color.dynamic(new Color("#6e8796"), new Color("#a9bfcc")),
+  hazy: Color.dynamic(new Color("#b8871b"), new Color("#e0b54a")),
+  overcast: Color.dynamic(new Color("#7d878c"), new Color("#8f9aa0")),
+  clear: Color.dynamic(new Color("#2f8a5f"), new Color("#5fc08e")),
+};
+const ICON = { foggy: "cloud.fog.fill", hazy: "cloud.fill", overcast: "smoke.fill", clear: "sun.max.fill" };
+
+function symbol(name, size, color, stack) {
+  const sf = SFSymbol.named(name);
+  sf.applyFont(Font.systemFont(size));
+  const img = stack.addImage(sf.image);
+  img.imageSize = new Size(size, size);
+  img.tintColor = color;
+  return img;
+}
+
+function addTrack(w, rows, family) {
+  const row = w.addStack();
+  row.layoutHorizontally();
+  row.centerAlignContent();
+  const labelled = family !== "small";
+  rows.forEach((r, i) => {
+    if (i) row.addSpacer();
+    const col = row.addStack();
+    col.layoutVertically();
+    col.centerAlignContent();
+    const top = col.addStack();
+    top.addSpacer();
+    symbol(ICON[r.state], labelled ? 16 : 13, C[r.state], top);
+    top.addSpacer();
+    if (labelled) {
+      col.addSpacer(2);
+      const t = col.addText(`${STATIONS[i].short} ${r.temp}°`);
+      t.font = Font.mediumSystemFont(9);
+      t.textColor = C.soft;
+      t.centerAlignText();
+      t.lineLimit = 1;
+    }
+  });
+}
+
+function build(family, rows, error) {
+  const w = new ListWidget();
+  const g = new LinearGradient();
+  g.colors = [C.bgTop, C.bgBottom];
+  g.locations = [0, 1];
+  w.backgroundGradient = g;
+  w.url = SITE;
+  w.setPadding(14, 14, 12, 14);
+  w.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
+
+  const big = family !== "small";
+  const head = w.addStack();
+  head.centerAlignContent();
+  symbol("cloud.fog.fill", 12, C.orange, head);
+  head.addSpacer(4);
+  const ask = head.addText("Is Karl in?");
+  ask.font = Font.italicSystemFont(big ? 13 : 12);
+  ask.textColor = C.soft;
+
+  w.addSpacer(big ? 6 : 4);
+
+  if (error) {
+    const t = w.addText("Can't tell right now.");
+    t.font = Font.heavyRoundedSystemFont(17);
+    t.textColor = C.ink;
+    w.addSpacer(2);
+    const s = w.addText("Couldn't reach the weather service. Tap to check the cams.");
+    s.font = Font.systemFont(11);
+    s.textColor = C.soft;
+    w.addSpacer();
+    return w;
+  }
+
+  const v = verdict(rows.map((r) => r.state));
+  const lead = w.addText(v.lead);
+  lead.font = Font.heavyRoundedSystemFont(big ? 30 : 26);
+  lead.textColor = C.orange;
+  lead.lineLimit = 1;
+  lead.minimumScaleFactor = 0.6;
+  const rest = w.addText(v.rest);
+  rest.font = Font.heavyRoundedSystemFont(big ? 20 : 17);
+  rest.textColor = C.ink;
+  rest.lineLimit = 2;
+  rest.minimumScaleFactor = 0.6;
+
+  if (family === "large") {
+    w.addSpacer(6);
+    const sub = w.addText(v.sub);
+    sub.font = Font.systemFont(13);
+    sub.textColor = C.soft;
+  }
+
+  w.addSpacer();
+  addTrack(w, rows, family);
+  w.addSpacer(big ? 6 : 4);
+
+  const foot = w.addStack();
+  const when = foot.addText(new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Los_Angeles" }));
+  when.font = Font.systemFont(9);
+  when.textColor = C.soft;
+  foot.addSpacer();
+  const brand = foot.addText("Karl Cams");
+  brand.font = Font.semiboldRoundedSystemFont(9);
+  brand.textColor = C.soft;
+  return w;
+}
+
+async function main() {
+  const family = config.widgetFamily || "medium";
+  let rows = null, error = false;
+  try { rows = await loadConditions(); } catch (e) { error = true; }
+  const w = build(family, rows, error);
+  if (config.runsInWidget) {
+    Script.setWidget(w);
+  } else if (family === "small") {
+    await w.presentSmall();
+  } else if (family === "large") {
+    await w.presentLarge();
+  } else {
+    await w.presentMedium();
+  }
+}
+
+// Runs inside Scriptable; elsewhere (tests) only the functions above are loaded.
+if (typeof ListWidget !== "undefined") {
+  main().then(() => Script.complete());
+}

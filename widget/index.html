@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Karl Cams Widget</title>
+<meta name="description" content="Put “Is Karl in?” on your iPhone home screen.">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta property="og:title" content="Karl Cams iPhone widget">
+<meta property="og:description" content="Put “Is Karl in?” on your iPhone home screen.">
+<meta property="og:image" content="https://sfkarlcams.com/og-image.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Caveat:wght@700&family=DM+Mono:wght@400&display=swap">
+<style>
+:root {
+  --sky: #e6ecef; --sky-2: #d3dde2; --paper: #fbfaf6; --ink: #1f2a30; --soft: #5b6b73; --line: #c3cfd5;
+  --orange: #c0362c; --orange-ink: #a62d24; --clear: #2f8a5f;
+  --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --hand: "Caveat", "Bradley Hand", cursive; --mono: "DM Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --sky: #141b22; --sky-2: #1b252e; --paper: #222c35; --ink: #e5ebee; --soft: #93a4ad; --line: #34424d;
+  --orange: #f0643f; --orange-ink: #ff8a66; --clear: #5fc08e; color-scheme: dark;
+} }
+* { box-sizing: border-box; }
+body { margin: 0; background: linear-gradient(180deg, var(--sky-2), var(--sky) 360px); background-color: var(--sky);
+  color: var(--ink); font: 16px/1.5 var(--display); }
+.wrap { max-width: 680px; margin: 0 auto; padding-block: 28px 48px;
+  padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+a { color: var(--orange-ink); font-weight: 600; }
+.back { font-size: 14px; text-decoration: none; }
+.ask { font-family: var(--hand); font-size: 28px; color: var(--soft); margin-top: 22px; line-height: 1; }
+h1 { margin: 4px 0 8px; font-size: clamp(36px, 9vw, 56px); line-height: .95; letter-spacing: -.035em; font-weight: 800; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--orange); }
+.lede { color: var(--soft); margin: 0 0 22px; font-size: 18px; }
+
+/* Mock of the small widget */
+.preview { display: flex; gap: 14px; align-items: center; margin: 0 0 28px; flex-wrap: wrap; }
+.mock { width: 158px; height: 158px; border-radius: 26px; padding: 14px 14px 10px; display: flex; flex-direction: column;
+  background: linear-gradient(180deg, var(--sky-2), var(--sky)); border: 1px solid var(--line);
+  box-shadow: 0 12px 30px -14px rgba(31,42,48,.45); }
+.mock .q { font-size: 11px; font-style: italic; color: var(--soft); }
+.mock .l { font-size: 25px; font-weight: 800; color: var(--orange); line-height: 1.05; margin-top: 4px; letter-spacing: -.02em; }
+.mock .r { font-size: 16px; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; }
+.mock .dots { margin-top: auto; display: flex; justify-content: space-between; color: var(--clear); font-size: 12px; }
+.mock .f { display: flex; justify-content: space-between; font-size: 8.5px; color: var(--soft); margin-top: 4px; }
+.preview p { margin: 0; color: var(--soft); font-size: 14px; max-width: 32ch; }
+
+ol { padding: 0; margin: 0; list-style: none; counter-reset: step; display: grid; gap: 14px; }
+ol > li { counter-increment: step; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 14px 56px; position: relative; }
+ol > li::before { content: counter(step); position: absolute; left: 16px; top: 14px; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--orange); color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 15px; }
+li h2 { margin: 2px 0 4px; font-size: 18px; letter-spacing: -.01em; }
+li p { margin: 0; color: var(--soft); font-size: 15px; }
+li p + p { margin-top: 6px; }
+b { color: var(--ink); }
+.copy-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+button { font: 700 15px var(--display); color: #fff; background: var(--orange); border: 0; border-radius: 999px; padding: 10px 18px; cursor: pointer; }
+button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.status { font-size: 14px; color: var(--clear); font-weight: 600; align-self: center; min-height: 1.4em; }
+textarea { display: block; width: 100%; height: 160px; margin-top: 10px; font: 11px/1.45 var(--mono); color: var(--ink);
+  background: var(--sky); border: 1px solid var(--line); border-radius: 10px; padding: 10px; resize: vertical; }
+textarea[hidden] { display: none; }
+.note { margin-top: 24px; font-size: 14px; color: var(--soft); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← Back to Karl Cams</a>
+  <div class="ask">Is Karl in?</div>
+  <h1>Ask from your <em>home screen.</em></h1>
+  <p class="lede">A little iPhone widget with the same headline and fog track as the site. Tap it to open the cams.</p>
+
+  <div class="preview" aria-label="Example of the small widget">
+    <div class="mock" aria-hidden="true">
+      <div class="q">☁︎ Is Karl in?</div>
+      <div class="l">Nope.</div>
+      <div class="r">Karl's out.</div>
+      <div class="dots"><span>☀︎</span><span>☀︎</span><span>☀︎</span><span>☀︎</span><span>☀︎</span></div>
+      <div class="f"><span>4:05 PM</span><span>Karl Cams</span></div>
+    </div>
+    <p>Comes in small, medium (adds temps for each spot) and large (adds a one-line summary). It refreshes about every 15 minutes.</p>
+  </div>
+
+  <ol>
+    <li>
+      <h2>Get Scriptable</h2>
+      <p>It's a free app that runs small home-screen widgets. <a href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener">Scriptable on the App Store ↗</a></p>
+    </li>
+    <li>
+      <h2>Copy the Karl Cams script</h2>
+      <p>Do this on your iPhone.</p>
+      <div class="copy-row">
+        <button type="button" id="copy">Copy script</button>
+        <button type="button" class="ghost" id="show">Show script</button>
+        <span class="status" id="status" role="status"></span>
+      </div>
+      <textarea id="code" readonly hidden aria-label="Karl Cams widget script"></textarea>
+    </li>
+    <li>
+      <h2>Paste it into Scriptable</h2>
+      <p>Open Scriptable, tap <b>+</b> (top right), and paste. Tap the title at the top and rename it <b>Karl Cams</b>, then tap <b>Done</b>.</p>
+      <p>Optional: tap ▶︎ to preview it.</p>
+    </li>
+    <li>
+      <h2>Add the widget</h2>
+      <p>Touch and hold an empty spot on your home screen, tap <b>Edit</b> (top left), then <b>Add Widget</b>. Search for <b>Scriptable</b>, pick a size and tap <b>Add Widget</b>.</p>
+    </li>
+    <li>
+      <h2>Point it at Karl Cams</h2>
+      <p>While the icons are still jiggling, tap the new widget. Set <b>Script</b> to <b>Karl Cams</b> and <b>When Interacting</b> to <b>Run Script</b>. Tap outside to finish.</p>
+    </li>
+  </ol>
+
+  <p class="note">The widget asks Open-Meteo for the same five readings the site uses, from Pacifica to Oakland. Nothing about you is collected or sent anywhere else.</p>
+</div>
+
+<script>
+const code = document.getElementById("code");
+const status = document.getElementById("status");
+let text = "";
+fetch("karl-cams-widget.js", { cache: "no-store" })
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+  .then(t => { text = t; code.value = t; })
+  .catch(() => { status.style.color = "var(--orange-ink)"; status.textContent = "Couldn't load the script. Refresh the page and try again."; });
+
+document.getElementById("copy").onclick = async () => {
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    status.textContent = "Copied. Now open Scriptable.";
+  } catch {
+    code.hidden = false; code.focus(); code.select();
+    status.textContent = "Select all in the box below and copy.";
+  }
+};
+document.getElementById("show").onclick = (e) => {
+  code.hidden = !code.hidden;
+  e.currentTarget.textContent = code.hidden ? "Show script" : "Hide script";
+};
+</script>
+</body>
+</html>

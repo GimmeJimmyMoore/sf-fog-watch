@@ -196,6 +196,8 @@ button[aria-pressed="true"] { background: var(--ink); color: var(--paper); borde
 footer { margin-top: 40px; color: var(--ink-soft); font-size: 13px; display: grid; gap: 12px; }
 footer .foot-line { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: space-between; align-items: baseline; }
 footer .sig { font-family: var(--hand); font-size: 20px; }
+footer .widget-link { color: var(--orange-ink); font-weight: 600; text-decoration: none; white-space: nowrap; }
+footer .widget-link:hover { text-decoration: underline; }
 /* Owner tools, kept quiet down here */
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding-top: 12px; border-top: 1px solid var(--line); }
 .tools button { background: transparent; border: 0; padding: 2px 4px; border-radius: 4px; font-weight: 500; font-size: 13px; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
@@ -259,7 +261,7 @@ textarea { width: 100%; min-height: 280px; font: 12px/1.6 var(--mono); backgroun
 
   <footer>
     <div class="foot-line">
-      <span>Cams via YouTube live streams. Weather via Open-Meteo.</span>
+      <span>Cams via YouTube live streams. Weather via Open-Meteo. <a class="widget-link" href="widget/">Get the iPhone widget →</a></span>
       <span class="sig">Wish you were here. —K</span>
     </div>
     <div class="tools" role="group" aria-label="Page tools">
