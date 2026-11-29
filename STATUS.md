@@ -39,7 +39,7 @@ The one place that records how sfkarlcams.com is kept up, the rules it follows a
 - 2026-11-29: The daily check finds a cam that's gone or has embedding turned off. It can only confirm that a cam is *live* with a YouTube API key (repo secret `YT_API_KEY`), because YouTube shows GitHub's computers a bot check, and the live preview image doesn't say when it was last updated.
 - 2026-11-29: YouTube API key added as the repo secret `YT_API_KEY` (Google Cloud project "Karl Cams", key limited to YouTube Data API v3). The daily check now confirms which cams are live.
 
-- 2026-11-29: Each weather spot shows the current temp, today's low/high as a range bar, and rain (raining now, or the highest chance in the next 6 hours). Visibility, humidity and wind sit behind "More details".
+- 2026-11-29: Each weather spot shows the current temp, today's low/high (a range bar on wide screens; low · temp · high on phones), and rain (raining now, or the highest chance in the next 6 hours). Visibility, humidity and wind sit behind "More details".
 - 2026-11-29: New "Rain" state: when it's raining at a spot, rain beats the damp-air fog rule (visibility under 1 mile still counts as fog). If it's raining at 3+ spots with no fog, the headline is "Not Karl. Real rain." The widget uses the same logic.
 - 2026-11-29: Polish shipped: self-hosted fonts, "Edit cams" renamed "Pick your own cams" (explains it only changes your own browser), Open-Meteo credit in the widget, README and MIT license.
 

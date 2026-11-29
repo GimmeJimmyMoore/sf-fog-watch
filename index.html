@@ -136,6 +136,10 @@ button[aria-pressed="true"] { background: var(--ink); color: var(--paper); borde
   font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
 .stop .wet svg { width: 12px; height: 12px; flex: none; color: var(--rain); }
 .stop .wet.now { background: color-mix(in srgb, var(--rain) 12%, transparent); color: color-mix(in srgb, var(--rain) 75%, var(--ink)); }
+.stop .temps { display: flex; align-items: center; gap: 10px; }
+/* Low/high beside the temp: phones only (wider screens use the range bar) */
+.stop .hl { display: none; font: 500 13px/1.1 var(--mono); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.stop .hl small { display: block; font: 600 9.5px var(--display); letter-spacing: .08em; }
 .stop .nums { display: none; margin-top: 4px; }
 .reach.details .stop .nums { display: block; }
 .details-btn { margin-top: 10px; background: none; border: 0; padding: 2px 0; border-radius: 4px; font: 500 13px var(--display); color: var(--ink-soft);
@@ -152,6 +156,8 @@ button[aria-pressed="true"] { background: var(--ink); color: var(--paper); borde
     background: repeating-linear-gradient(180deg, var(--line) 0 6px, transparent 6px 11px); }
   .stop { grid-template-columns: 36px 1fr; justify-items: start; text-align: left; column-gap: 12px; padding: 0; }
   .stop .dot { grid-row: span 7; align-self: start; }
+  .stop .range { display: none; }
+  .stop .hl { display: block; margin-top: 6px; }
   .stop .temp { margin-top: 2px; }
   .stop .wet { margin-left: -9px; margin-top: 4px; }
   .stop .nm { margin-top: 0; }
@@ -679,7 +685,7 @@ async function loadWx() {
         <div class="dot">${ICON[state]}</div>
         <div class="nm">${st.name}</div>
         <div class="st">${WORD[state]}</div>
-        <div class="temp">${t}°</div>
+        <div class="temps">${hi == null ? "" : `<span class="hl"><small>LOW</small>${Math.min(lo, t)}°</span>`}<span class="temp">${t}°</span>${hi == null ? "" : `<span class="hl"><small>HIGH</small>${Math.max(hi, t)}°</span>`}</div>
         ${range}
         ${wet}
         <div class="nums">vis <b>${visMi >= 10 ? "10+" : visMi.toFixed(1)} mi</b><br>
