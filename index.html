@@ -188,8 +188,21 @@ button[aria-pressed="true"] { background: var(--ink); color: var(--paper); borde
 .caption a:hover { color: var(--orange-ink); }
 .caption button { padding: 3px 10px; font-size: 12px; }
 
-footer { margin-top: 36px; color: var(--ink-soft); font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: space-between; }
+.karl-note { margin: 4px 0 0; font-size: 14px; color: var(--ink-soft); }
+.karl-note a { color: var(--orange-ink); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.karl-note a:hover { text-decoration: underline; }
+.more-row { display: flex; justify-content: center; margin-top: 22px; }
+.more-row button { padding: 10px 22px; font-size: 15px; }
+footer { margin-top: 40px; color: var(--ink-soft); font-size: 13px; display: grid; gap: 12px; }
+footer .foot-line { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: space-between; align-items: baseline; }
 footer .sig { font-family: var(--hand); font-size: 20px; }
+/* Owner tools, kept quiet down here */
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.tools button { background: transparent; border: 0; padding: 2px 4px; border-radius: 4px; font-weight: 500; font-size: 13px; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
+.tools button:hover { color: var(--ink); }
+.tools button[aria-pressed="true"] { background: transparent; color: var(--ink); font-weight: 700; text-decoration: none; }
+.cols-tools { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+@media (max-width: 600px) { .cols-tools { display: none; } }
 
 /* Editor */
 dialog { background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; width: min(720px, calc(100vw - 32px)); padding: 18px; box-shadow: var(--shadow); }
@@ -217,11 +230,6 @@ textarea { width: 100%; min-height: 280px; font: 12px/1.6 var(--mono); backgroun
         <button type="button" data-mode="stills" id="modeStills">Snapshots</button>
         <button type="button" data-mode="live" id="modeLive">Live video</button>
       </div>
-      <button type="button" data-cols="2" id="cols2">2 across</button>
-      <button type="button" data-cols="3" id="cols3">3 across</button>
-      <button type="button" data-cols="4" id="cols4">4 across</button>
-      <button type="button" id="reload">Reload cams</button>
-      <button type="button" id="edit">Edit cams</button>
     </div>
   </header>
 
@@ -229,6 +237,7 @@ textarea { width: 100%; min-height: 280px; font: 12px/1.6 var(--mono); backgroun
     <div class="ask">Is Karl in?</div>
     <h1 class="answer" id="answer">Checking the sky…</h1>
     <p class="sub" id="sub">Asking the weather stations from Pacifica to Oakland.</p>
+    <p class="karl-note">Karl is what San Franciscans call their fog. <a href="https://www.kqed.org/news/11682057/how-the-bay-areas-fog-came-to-be-named-karl" target="_blank" rel="noopener">How he got the name ↗</a></p>
   </section>
 
   <section class="reach" aria-label="How far the fog reaches">
@@ -246,10 +255,24 @@ textarea { width: 100%; min-height: 280px; font: 12px/1.6 var(--mono); backgroun
     <p id="wall-note">live, muted, and mostly gray</p>
   </div>
   <main class="wall" id="wall"></main>
+  <div class="more-row"><button type="button" id="more" hidden></button></div>
 
   <footer>
-    <span>Cams via YouTube live streams. Weather via Open-Meteo.</span>
-    <span class="sig">Wish you were here. —K</span>
+    <div class="foot-line">
+      <span>Cams via YouTube live streams. Weather via Open-Meteo.</span>
+      <span class="sig">Wish you were here. —K</span>
+    </div>
+    <div class="tools" role="group" aria-label="Page tools">
+      <span class="cols-tools">Layout:
+        <button type="button" data-cols="2" id="cols2">2 across</button>
+        <button type="button" data-cols="3" id="cols3">3 across</button>
+        <button type="button" data-cols="4" id="cols4">4 across</button>
+        <span aria-hidden="true">·</span>
+      </span>
+      <button type="button" id="reload">Reload cams</button>
+      <span aria-hidden="true">·</span>
+      <button type="button" id="edit">Edit cams</button>
+    </div>
   </footer>
 </div>
 
@@ -265,21 +288,21 @@ textarea { width: 100%; min-height: 280px; font: 12px/1.6 var(--mono); backgroun
 </dialog>
 
 <script>
-// City and bay cams first (roughly west to east), Pacifica coast cams last.
+// The fog's path, ocean to bay. FEATURED cams show first; the rest sit behind "See all cams".
 const DEFAULT_STREAMS = [
-  { label: "Lake Merced & the Pacific", where: "West side, where the fog lands first", id: "zAF1Lfp6cKQ" },
+  { label: "Mori Point", where: "Pacifica coast, where Karl shows up first", id: "iQ7XJDXYSMo" },
   { label: "Golden Gate Bridge", where: "Over the Marina", id: "46UxBBAzSaY" },
-  { label: "San Francisco (ABC7)", where: "Embarcadero rooftop", id: "G8RIAgPxaMc" },
   { label: "Pier 39", where: "Fisherman's Wharf", id: "UCQivLGCx9c" },
-  { label: "Pier 23 Cafe", where: "Embarcadero", id: "PDKGik7Np88" },
+  { label: "Ayala Cove", where: "Angel Island, mid-bay", id: "OIyy1ZmRryM" },
   { label: "Bay Bridge (ABC7)", where: "Bay Bridge", id: "CXYr04BWvmc" },
+  { label: "Mersea Bay View", where: "Treasure Island, looking at the skyline", id: "BSWhGNXxT9A" },
+  { label: "Lake Merced & the Pacific", where: "West side of the city", id: "zAF1Lfp6cKQ" },
+  { label: "Pier 23 Cafe", where: "Embarcadero", id: "PDKGik7Np88" },
   { label: "Treasure Island (ABC7)", where: "Mid-bay, looking at the city", id: "_VqvVJfmyfs" },
-  { label: "Mersea Bay View", where: "Treasure Island", id: "BSWhGNXxT9A" },
-  { label: "Ayala Cove", where: "Angel Island", id: "OIyy1ZmRryM" },
-  { label: "Mori Point", where: "Pacifica coast", id: "iQ7XJDXYSMo" },
   { label: "Pacifica Pier", where: "Pacifica coast", id: "3vqiXAw1Km4" },
   { label: "Sharp Park Beach", where: "Pacifica coast", id: "lmec_rcEIL4" },
 ];
+const FEATURED = new Set(["iQ7XJDXYSMo", "46UxBBAzSaY", "UCQivLGCx9c", "OIyy1ZmRryM", "CXYr04BWvmc", "BSWhGNXxT9A"]);
 
 // Weather points along the fog's usual path, coast to bay.
 const STATIONS = [
@@ -298,6 +321,7 @@ const store = {
 let streams = store.get("sffog.streams", DEFAULT_STREAMS);
 let cols = store.get("sffog.cols", 3);
 let focused = null;
+let showAll = false;
 // "stills" (default): YouTube's snapshot of each stream, refreshed every few minutes. Light on the computer.
 // "live": every cam plays, but only while it's on screen and the tab is in view.
 let mode = store.get("sffog.mode", "stills");
@@ -320,17 +344,14 @@ const watchUrl = (id) => `https://www.youtube.com/watch?v=${id}`;
 // YouTube keeps a snapshot of each live stream and refreshes it about every 5 minutes.
 const SNAP_MS = 5 * 60 * 1000;
 const stillSrc = (id, size = "maxresdefault") => `https://i.ytimg.com/vi/${id}/${size}_live.jpg?t=${Math.floor(Date.now() / SNAP_MS)}`;
-// These channels set custom artwork (logos, play buttons) as their thumbnail, so YouTube never
-// offers a real snapshot of them. They always play live, even in Snapshots mode.
-const NO_SNAPSHOT = new Set([
-  "zAF1Lfp6cKQ", // Lake Merced (JLP's Weather Cam)
-  "G8RIAgPxaMc", // ABC7 San Francisco
-  "PDKGik7Np88", // Pier 23 Cafe
-  "CXYr04BWvmc", // ABC7 Bay Bridge
-  "_VqvVJfmyfs", // ABC7 Treasure Island
-  "BSWhGNXxT9A", // Mersea Bay View
+// Most channels set custom artwork as their YouTube thumbnail (logos, play buttons, or a frozen
+// frame from years ago), so their "snapshot" never shows today's view. Only these were checked
+// (Nov 2026) to give real snapshots that update. Every other cam plays live, even in Snapshots mode.
+const REAL_SNAPSHOT = new Set([
+  "UCQivLGCx9c", // Pier 39
+  "OIyy1ZmRryM", // Ayala Cove
 ]);
-const isLive = (i) => mode === "live" || liveOnes.has(i) || NO_SNAPSHOT.has(streams[i].id);
+const isLive = (i) => mode === "live" || liveOnes.has(i) || !REAL_SNAPSHOT.has(streams[i].id);
 
 function frameHTML(s, i) {
   if (isLive(i)) return `
@@ -360,8 +381,18 @@ function render() {
     ? "live, muted, and mostly gray"
     : "snapshots refresh every 5 minutes · tap one to watch live";
   wall.innerHTML = "";
+  // Show the featured cams first; the rest wait behind "See all cams".
+  // A custom list from Edit cams with no featured cams in it shows everything.
+  const hasFeatured = streams.some(s => FEATURED.has(s.id));
+  const extra = hasFeatured ? streams.filter(s => !FEATURED.has(s.id)).length : 0;
+  const more = $("#more");
+  more.hidden = extra === 0;
+  more.textContent = showAll ? "Show fewer cams" : `See all ${streams.length} cams (${extra} more)`;
+  more.setAttribute("aria-expanded", String(showAll));
   streams.forEach((s, i) => {
+    if (hasFeatured && !showAll && !FEATURED.has(s.id)) return;
     const el = document.createElement("article");
+    el.dataset.i = i;
     el.className = "card" + (focused === i ? " focus" : "");
     el.innerHTML = `
       <div class="frame">${frameHTML(s, i)}
@@ -373,7 +404,7 @@ function render() {
       </div>`;
     const toggle = () => {
       focused = focused === i ? null : i; render();
-      if (focused === i) wall.children[i].scrollIntoView({ block: "nearest", behavior: "smooth" });
+      if (focused === i) wall.querySelector(`[data-i="${i}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
     el.querySelector(".caption button").onclick = toggle;
     hookFrame(el, i, toggle);
@@ -465,6 +496,10 @@ document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => {
   mode = b.dataset.mode; store.set("sffog.mode", mode); liveOnes.clear(); render();
 });
 $("#reload").onclick = () => render();
+$("#more").onclick = () => {
+  showAll = !showAll; render();
+  if (!showAll) $(".wall-head").scrollIntoView({ block: "start", behavior: "smooth" });
+};
 
 // Editor
 const dlg = $("#dlg"), txt = $("#txt");
