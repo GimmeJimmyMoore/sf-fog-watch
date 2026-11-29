@@ -88,9 +88,9 @@ body {
 .sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .sky > * { position: absolute; inset: 0; opacity: 0; transition: opacity 2s ease; }
 .sky .tint { background: var(--tint, transparent); }
-[data-sky="clear"] .sky .tint { opacity: 1; --tint: linear-gradient(180deg, #8fc6ec 0%, #c4e2f6 45%, #e3f1fa 100%); }
-[data-sky="clouds"] .sky .tint { opacity: 1; --tint: linear-gradient(180deg, #b7c9d6 0%, #d5e0e7 50%, #e6ecef 100%); }
-[data-sky="rain"] .sky .tint { opacity: 1; --tint: linear-gradient(180deg, #a3b2bd 0%, #c6d1d8 50%, #dbe2e6 100%); }
+[data-sky="clear"] .sky .tint { opacity: 1; --tint: linear-gradient(180deg, #a9d4f1 0%, #cfe7f7 45%, #e3f1fa 100%); }
+[data-sky="clouds"] .sky .tint { opacity: 1; --tint: linear-gradient(180deg, #c3d2dc 0%, #d9e2e8 50%, #e6ecef 100%); }
+[data-sky="rain"] .sky .tint { opacity: 1; --tint: linear-gradient(180deg, #b8c5cd 0%, #ccd6dc 50%, #dbe2e6 100%); }
 .sky .sun { inset: auto; top: -18vmax; right: -14vmax; width: 52vmax; height: 52vmax; border-radius: 50%;
   background: radial-gradient(closest-side, rgba(255,236,170,.95), rgba(255,214,120,.45) 40%, rgba(255,214,120,0) 72%); }
 [data-sky="clear"] .sky .sun { opacity: 1; }
@@ -110,6 +110,10 @@ body {
 [data-sky="rain"] .sky .clouds { opacity: .35; }
 .sky canvas { width: 100%; height: 100%; }
 [data-sky="rain"] .sky canvas { opacity: 1; }
+/* Light mode on the tinted skies: deeper gray and orange so text keeps 4.5:1 (3:1 for the big headline) */
+@media not (prefers-color-scheme: dark) {
+  :root[data-sky="clear"], :root[data-sky="clouds"], :root[data-sky="rain"] { --ink-soft: #3f4c53; --orange: #a8291f; --orange-ink: #8e2219; }
+}
 /* The Golden Gate tower on the right, as visible as the weather allows */
 .sky .tower { inset: auto; right: 0; bottom: 0; height: min(94vh, 1000px); width: auto; aspect-ratio: 300 / 630; transform: translateX(14%); }
 [data-sky="clear"] .sky .tower { opacity: 1; }

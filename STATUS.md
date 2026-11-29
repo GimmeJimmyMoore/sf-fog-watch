@@ -49,6 +49,9 @@ The one place that records how sfkarlcams.com is kept up, the rules it follows a
 - 2026-11-29: An International Orange Golden Gate tower stands on the right, as visible as the weather allows (crisp in blue sky, top above the fog bank in fog, faded in rain). It hides whenever it would sit behind the headline text (measured in the page, so it adapts to the headline's wording).
 - 2026-11-29: "Nope. Karl's out." became "Nope. Karl's away." (site and widget).
 
+- 2026-11-29: On the blue, cloud and rain skies (light mode), gray text is #3f4c53 and orange #a8291f so text keeps 4.5:1 (the first version fell to 2.7:1 on rain). The sky tops were lightened too.
+- 2026-11-29: Privacy page lists every choice kept in the browser, covers the iPhone widget, and disclaims any tie to the Golden Gate Bridge district.
+
 ## Open questions
 
 
