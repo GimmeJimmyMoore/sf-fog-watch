@@ -52,6 +52,8 @@ The one place that records how sfkarlcams.com is kept up, the rules it follows a
 - 2026-11-29: On the blue, cloud and rain skies (light mode), gray text is #3f4c53 and orange #a8291f so text keeps 4.5:1 (the first version fell to 2.7:1 on rain). The sky tops were lightened too.
 - 2026-11-29: Privacy page lists every choice kept in the browser, covers the iPhone widget, and disclaims any tie to the Golden Gate Bridge district.
 
+- 2026-11-29: The widget's background and header icon follow the same sky choice as the site (fog, rain, clouds, blue sky), with the same darker text on tinted skies.
+
 ## Open questions
 
 

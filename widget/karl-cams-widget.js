@@ -85,6 +85,34 @@ const C = {
   clear: Color.dynamic(new Color("#2f8a5f"), new Color("#5fc08e")),
   rain: Color.dynamic(new Color("#2f6fa8"), new Color("#7fb4e6")),
 };
+// Background follows the weather, same as the site: fog, rain, clouds or blue sky.
+function skyFor(states) {
+  const n = (st) => states.filter((s) => s === st).length;
+  if (n("rain") >= 3) return "rain";
+  if (n("foggy")) return "fog";
+  if (n("rain")) return "rain";
+  if (n("hazy") + n("overcast") >= 1) return "clouds";
+  return "clear";
+}
+const dyn = (light, dark) => Color.dynamic(new Color(light), new Color(dark));
+const SKY = {
+  fog:    { top: ["#d3dde2", "#1b252e"], bottom: ["#eef2f3", "#141b22"], icon: "cloud.fog.fill" },
+  rain:   { top: ["#b8c5cd", "#121c26"], bottom: ["#dbe2e6", "#11171d"], icon: "cloud.rain.fill" },
+  clouds: { top: ["#c3d2dc", "#1d2a35"], bottom: ["#e6ecef", "#141b22"], icon: "cloud.fill" },
+  clear:  { top: ["#a9d4f1", "#0d2340"], bottom: ["#e3f1fa", "#141b22"], icon: "sun.max.fill" },
+};
+function useSky(mood) {
+  const k = SKY[mood] || SKY.fog;
+  C.bgTop = dyn(...k.top);
+  C.bgBottom = dyn(...k.bottom);
+  // Deeper gray and orange on the tinted skies so text stays easy to read (as on the site)
+  if (mood !== "fog") {
+    C.soft = dyn("#3f4c53", "#93a4ad");
+    C.orange = dyn("#a8291f", "#f0643f");
+  }
+  return k.icon;
+}
+
 const ICON = { rain: "cloud.rain.fill", foggy: "cloud.fog.fill", hazy: "cloud.fill", overcast: "smoke.fill", clear: "sun.max.fill" };
 
 function symbol(name, size, color, stack) {
@@ -127,6 +155,7 @@ function addTrack(w, rows, family) {
 }
 
 function build(family, rows, error) {
+  const skyIcon = error ? "cloud.fog.fill" : useSky(skyFor(rows.map((r) => r.state)));
   const w = new ListWidget();
   const g = new LinearGradient();
   g.colors = [C.bgTop, C.bgBottom];
@@ -139,7 +168,7 @@ function build(family, rows, error) {
   const big = family !== "small";
   const head = w.addStack();
   head.centerAlignContent();
-  symbol("cloud.fog.fill", 12, C.orange, head);
+  symbol(skyIcon, 12, C.orange, head);
   head.addSpacer(4);
   const ask = head.addText("Is Karl in?");
   ask.font = Font.italicSystemFont(big ? 13 : 12);
