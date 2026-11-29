@@ -27,7 +27,7 @@ The one place that records how sfkarlcams.com is kept up, the rules it follows a
 
 **Privacy and accessibility**
 - No analytics, accounts or cookies of our own. Layout choices stay in the visitor's browser (local storage).
-- Text keeps a 4.5:1 contrast ratio in light and dark mode.
+- Text keeps a 4.5:1 contrast ratio in light and dark mode. Nothing decorative (like the tower) may sit behind the headline text.
 - Fonts are served from the site itself (`fonts/`, SIL OFL), not Google Fonts. Don't add third-party font or script hosts.
 
 ## Decisions (final)
@@ -44,6 +44,10 @@ The one place that records how sfkarlcams.com is kept up, the rules it follows a
 - 2026-11-29: Polish shipped: self-hosted fonts, "Edit cams" renamed "Pick your own cams" (explains it only changes your own browser), Open-Meteo credit in the widget, README and MIT license.
 
 - 2026-11-29: Damp air (within 2°F of the dew point) only counts as fog when visibility is also under 5 miles. With a long view it's low cloud or drizzle, so it falls through to marine layer (if cloudy) or clear. Visibility under 1 mile is always fog. Site and widget match.
+
+- 2026-11-29: The background follows the weather (Auto): fog, rain (drops on the glass, drawn on a canvas at ~30 fps, paused when the tab is hidden, still for reduced motion), clouds, or blue sky. Visitors can choose their own with "Sky:" in the footer (saved in their browser).
+- 2026-11-29: An International Orange Golden Gate tower stands on the right, as visible as the weather allows (crisp in blue sky, top above the fog bank in fog, faded in rain). It hides whenever it would sit behind the headline text (measured in the page, so it adapts to the headline's wording).
+- 2026-11-29: "Nope. Karl's out." became "Nope. Karl's away." (site and widget).
 
 ## Open questions
 

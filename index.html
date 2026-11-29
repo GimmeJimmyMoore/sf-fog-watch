@@ -83,6 +83,55 @@ body {
 @keyframes drift { from { transform: translateX(0); } to { transform: translateX(160vw); } }
 @media (prefers-reduced-motion: reduce) { .fog i { animation: none; left: 10vw; } }
 
+/* Sky moods (html[data-sky]): fog (default), rain, clouds, clear. Picked from the live
+   weather, or by the visitor with the Sky buttons in the footer. All layers sit behind the page. */
+.sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.sky > * { position: absolute; inset: 0; opacity: 0; transition: opacity 2s ease; }
+.sky .tint { background: var(--tint, transparent); }
+[data-sky="clear"] .sky .tint { opacity: 1; --tint: linear-gradient(180deg, #8fc6ec 0%, #c4e2f6 45%, #e3f1fa 100%); }
+[data-sky="clouds"] .sky .tint { opacity: 1; --tint: linear-gradient(180deg, #b7c9d6 0%, #d5e0e7 50%, #e6ecef 100%); }
+[data-sky="rain"] .sky .tint { opacity: 1; --tint: linear-gradient(180deg, #a3b2bd 0%, #c6d1d8 50%, #dbe2e6 100%); }
+.sky .sun { inset: auto; top: -18vmax; right: -14vmax; width: 52vmax; height: 52vmax; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255,236,170,.95), rgba(255,214,120,.45) 40%, rgba(255,214,120,0) 72%); }
+[data-sky="clear"] .sky .sun { opacity: 1; }
+.sky .clouds i { position: absolute; left: -40vw; width: var(--w); height: calc(var(--w) * .34); border-radius: 999px;
+  background: rgba(255,255,255,.92); filter: blur(3px); animation: cloud var(--t) linear infinite; animation-delay: var(--d);
+  box-shadow: calc(var(--w) * .18) calc(var(--w) * -.16) 0 calc(var(--w) * .06) rgba(255,255,255,.92),
+              calc(var(--w) * .46) calc(var(--w) * -.1) 0 calc(var(--w) * .02) rgba(255,255,255,.92); }
+.sky .clouds i:nth-child(1) { --w: 26vw; top: 6vh;  --t: 150s; --d: -20s; }
+.sky .clouds i:nth-child(2) { --w: 18vw; top: 30vh; --t: 190s; --d: -110s; opacity: .8; }
+.sky .clouds i:nth-child(3) { --w: 32vw; top: 58vh; --t: 170s; --d: -70s; }
+.sky .clouds i:nth-child(4) { --w: 14vw; top: 16vh; --t: 220s; --d: -160s; opacity: .7; }
+.sky .clouds i:nth-child(5) { --w: 22vw; top: 80vh; --t: 200s; --d: -40s; opacity: .85; }
+@keyframes cloud { from { transform: translateX(0); } to { transform: translateX(180vw); } }
+[data-sky="clouds"] .sky .clouds { opacity: 1; }
+[data-sky="clear"] .sky .clouds { opacity: .55; }
+[data-sky="clear"] .sky .clouds i:nth-child(n+3) { display: none; }
+[data-sky="rain"] .sky .clouds { opacity: .35; }
+.sky canvas { width: 100%; height: 100%; }
+[data-sky="rain"] .sky canvas { opacity: 1; }
+/* The Golden Gate tower on the right, as visible as the weather allows */
+.sky .tower { inset: auto; right: 0; bottom: 0; height: min(94vh, 1000px); width: auto; aspect-ratio: 300 / 630; transform: translateX(14%); }
+[data-sky="clear"] .sky .tower { opacity: 1; }
+[data-sky="clouds"] .sky .tower { opacity: .92; }
+[data-sky="rain"] .sky .tower { opacity: .5; filter: blur(.8px); }
+[data-sky="fog"] .sky .tower { opacity: .9;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 28%, rgba(0,0,0,.25) 46%, transparent 60%);
+          mask-image: linear-gradient(180deg, #000 0%, #000 28%, rgba(0,0,0,.25) 46%, transparent 60%); }
+/* Phones: no tower, it would sit behind the text */
+/* Hidden whenever it would sit behind the headline text (measured in fitTower) */
+.no-tower .sky .tower { display: none; }
+@media (prefers-color-scheme: dark) { [data-sky="clear"] .sky .tower, [data-sky="clouds"] .sky .tower { opacity: .8; } }
+@media (prefers-color-scheme: dark) {
+  [data-sky="clear"] .sky .tint { --tint: linear-gradient(180deg, #0d2340 0%, #142a40 50%, #141b22 100%); }
+  [data-sky="clouds"] .sky .tint { --tint: linear-gradient(180deg, #1d2a35 0%, #18222b 50%, #141b22 100%); }
+  [data-sky="rain"] .sky .tint { --tint: linear-gradient(180deg, #121c26 0%, #131b23 50%, #11171d 100%); }
+  .sky .sun { background: radial-gradient(closest-side, rgba(210,225,255,.35), rgba(170,195,240,.12) 45%, rgba(170,195,240,0) 72%); }
+  .sky .clouds i { background: rgba(150,170,185,.28); box-shadow: calc(var(--w) * .18) calc(var(--w) * -.16) 0 calc(var(--w) * .06) rgba(150,170,185,.28),
+    calc(var(--w) * .46) calc(var(--w) * -.1) 0 calc(var(--w) * .02) rgba(150,170,185,.28); }
+}
+@media (prefers-reduced-motion: reduce) { .sky .clouds i { animation: none; transform: translateX(calc(var(--w) * 2 + 20vw)); } }
+
 /* Top bar */
 .topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.01em; font-size: 17px; }
@@ -243,6 +292,14 @@ textarea { width: 100%; min-height: 280px; font: 12px/1.6 var(--mono); backgroun
 </head>
 <body>
 
+<div class="sky" aria-hidden="true"><div class="tint"></div><div class="sun"></div><div class="clouds"><i></i><i></i><i></i><i></i><i></i></div><svg class="tower" viewBox="0 0 300 630" preserveAspectRatio="xMaxYMax meet">
+  <g fill="none" stroke="#c0362c"><path d="M300 62 Q 230 70 160 60" stroke-width="5"/><path d="M128 62 Q 40 260 -60 452" stroke-width="5"/>
+    <g stroke-width="2" opacity=".6"><path d="M100 104V452M70 150V452M40 193V452M10 233V452M190 66V452M230 68V452M270 68V452"/></g></g>
+  <g fill="#c0362c"><path d="M115 48 L 139 48 L 143 630 L 111 630 Z"/><path d="M171 48 L 195 48 L 199 630 L 167 630 Z"/>
+    <rect x="110" y="40" width="90" height="16" rx="2"/><rect x="113" y="112" width="84" height="12"/><rect x="112" y="200" width="86" height="13"/>
+    <rect x="111" y="300" width="88" height="14"/><rect x="110" y="440" width="92" height="20"/></g>
+  <rect x="-60" y="448" width="360" height="12" fill="#a92f26"/>
+</svg><canvas id="rain"></canvas></div>
 <div class="fog" id="fog" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
 <div class="wrap">
@@ -295,6 +352,14 @@ textarea { width: 100%; min-height: 280px; font: 12px/1.6 var(--mono); backgroun
         <button type="button" data-cols="2" id="cols2">2 across</button>
         <button type="button" data-cols="3" id="cols3">3 across</button>
         <button type="button" data-cols="4" id="cols4">4 across</button>
+        <span aria-hidden="true">·</span>
+      </span>
+      <span class="sky-tools">Sky:
+        <button type="button" data-sky-pick="auto" title="Match the weather right now">Auto</button>
+        <button type="button" data-sky-pick="fog">Fog</button>
+        <button type="button" data-sky-pick="rain">Rain</button>
+        <button type="button" data-sky-pick="clouds">Clouds</button>
+        <button type="button" data-sky-pick="clear">Blue sky</button>
         <span aria-hidden="true">·</span>
       </span>
       <button type="button" id="reload">Reload cams</button>
@@ -640,8 +705,8 @@ function verdict(states) {
     ? `Cloudy across the board, with some marine haze at ${listNames(hazy)}. No fog at ground level.`
     : "Cloudy across the board, but no fog at ground level. Karl is on a coffee break."];
   if (hazy.length) return ["<em>Mostly no.</em> Just a wisp.", `Clear almost everywhere, with a bit of marine haze at ${listNames(hazy)}. Karl is thinking about it.`];
-  if (wet.length) return ["<em>Nope.</em> Karl's out.", "No fog anywhere along the line."];
-  return ["<em>Nope.</em> Karl's out.", "Clear from the coast to the East Bay. Go outside before he changes his mind."];
+  if (wet.length) return ["<em>Nope.</em> Karl's away.", "No fog anywhere along the line."];
+  return ["<em>Nope.</em> Karl's away.", "Clear from the coast to the East Bay. Go outside before he changes his mind."];
   }
 }
 
@@ -696,8 +761,10 @@ async function loadWx() {
     const [head, sub] = verdict(states);
     $("#answer").innerHTML = head;
     $("#sub").textContent = sub;
-    const density = states.reduce((a, s) => a + WEIGHT[s], 0) / states.length;
-    document.documentElement.style.setProperty("--fog-density", density.toFixed(2));
+    autoDensity = states.reduce((a, s) => a + WEIGHT[s], 0) / states.length;
+    autoSky = skyFor(states);
+    fitTower();
+    applySky();
     $("#updated").textContent = "as of " + new Date().toLocaleTimeString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" });
   } catch (e) {
     console.warn("Karl Cams weather:", e);
@@ -708,6 +775,111 @@ async function loadWx() {
     setTimeout(loadWx, 60 * 1000);
   }
 }
+// ---------- Sky moods ----------
+// Auto follows the same readings as the headline; a visitor's own pick is saved in their browser.
+let autoSky = "fog", autoDensity = .55, skyPick = store.get("sffog.sky", "auto");
+function skyFor(states) {
+  const n = (st) => states.filter(s => s === st).length;
+  if (n("rain") >= 3) return "rain";
+  if (n("foggy")) return "fog";
+  if (n("rain")) return "rain";
+  if (n("hazy") + n("overcast") >= 1) return "clouds";
+  return "clear";
+}
+const SKY_FOG = { fog: null, rain: .3, clouds: .25, clear: .06 };
+function applySky() {
+  const mood = skyPick === "auto" ? autoSky : skyPick;
+  document.documentElement.dataset.sky = mood;
+  const d = mood === "fog" ? Math.max(autoDensity, skyPick === "fog" ? .85 : 0) : skyPick === "auto" ? Math.min(autoDensity, SKY_FOG[mood] + .15) : SKY_FOG[mood];
+  document.documentElement.style.setProperty("--fog-density", d.toFixed(2));
+  document.querySelectorAll("[data-sky-pick]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.skyPick === skyPick)));
+  rain.toggle(mood === "rain");
+}
+document.querySelectorAll("[data-sky-pick]").forEach(b => b.onclick = () => {
+  skyPick = b.dataset.skyPick; store.set("sffog.sky", skyPick); applySky();
+});
+
+// Raindrops on the glass: beads that sit, grow, and now and then run down the screen.
+// Light on the computer: ~30 fps, stops when the tab is hidden or the sky isn't rain,
+// and draws one still frame for visitors who prefer reduced motion.
+const rain = (() => {
+  const cv = $("#rain"), ctx = cv.getContext("2d");
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  let on = false, raf = 0, last = 0, W = 0, H = 0, dpr = 1, drops = [];
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const bead = (x, y, r) => ({ x, y, r, vy: 0, run: false, trail: 0 });
+  function size() {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const want = Math.min(170, Math.round(W * H / 7000));
+    drops = Array.from({ length: want }, () => bead(rnd(0, W), rnd(0, H), Math.random() < .75 ? rnd(2, 4.5) : rnd(5, 10)));
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    for (const d of drops) {
+      const g = ctx.createRadialGradient(d.x - d.r * .35, d.y - d.r * .4, d.r * .1, d.x, d.y, d.r);
+      g.addColorStop(0, "rgba(255,255,255,.95)");
+      g.addColorStop(.3, "rgba(255,255,255,.35)");
+      g.addColorStop(.75, "rgba(120,145,165,.25)");
+      g.addColorStop(1, "rgba(30,50,65,.5)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.ellipse(d.x, d.y, d.r * .92, d.r, 0, 0, Math.PI * 2); ctx.fill();
+      // light caught on the bottom edge, like a real bead of water
+      ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = Math.max(.6, d.r * .12);
+      ctx.beginPath(); ctx.ellipse(d.x, d.y, d.r * .78, d.r * .85, 0, Math.PI * .2, Math.PI * .8); ctx.stroke();
+    }
+  }
+  function step(dt) {
+    if (Math.random() < .5 && drops.length < 220) drops.push(bead(rnd(0, W), rnd(0, H), rnd(1.8, 4)));
+    for (const d of drops) {
+      if (!d.run && d.r > 6 && Math.random() < .004) d.run = true;
+      if (!d.run) { if (Math.random() < .002) d.r += .3; continue; }
+      d.vy = Math.min(d.vy + 0.02 * dt, 0.9 + d.r * .12);
+      d.y += d.vy * dt / 16; d.x += rnd(-.3, .3);
+      if ((d.trail += d.vy) > 22) { d.trail = 0; drops.push(bead(d.x + rnd(-1, 1), d.y - d.r * 1.6, rnd(1.2, 2.4))); d.r = Math.max(4, d.r - .12); }
+    }
+    // a running drop swallows the beads it passes
+    for (const d of drops) if (d.run) for (const o of drops) {
+      if (o === d || o.r === 0 || o.run) continue;
+      const dx = o.x - d.x, dy = o.y - d.y;
+      if (dx * dx + dy * dy < (d.r + o.r) ** 2 && o.y > d.y - d.r) { d.r = Math.min(12, Math.hypot(d.r, o.r * .6)); o.r = 0; }
+    }
+    drops = drops.filter(d => d.r > 0 && d.y - d.r < H);
+    if (drops.length > 200) drops.splice(0, drops.length - 200);
+  }
+  function loop(t) {
+    raf = requestAnimationFrame(loop);
+    const dt = t - last; if (dt < 33) return;
+    last = t; step(Math.min(dt, 100)); draw();
+  }
+  function start() { cancelAnimationFrame(raf); raf = 0; if (!on || document.hidden) return; if (!drops.length) size(); if (still.matches) { draw(); return; } last = performance.now(); raf = requestAnimationFrame(loop); }
+  addEventListener("resize", () => { if (on) { size(); start(); } });
+  document.addEventListener("visibilitychange", start);
+  return { toggle(v) { if (v === on) return; on = v; if (on) { size(); start(); } else { cancelAnimationFrame(raf); raf = 0; ctx.clearRect(0, 0, W, H); drops = []; } } };
+})();
+applySky();
+
+// The tower only shows if it clears the headline: compare where the tower's top
+// portal would be with the actual lines of text in the hero.
+function fitTower() {
+  const tw = $(".sky .tower"), root = document.documentElement;
+  root.classList.remove("no-tower");
+  const box = tw.getBoundingClientRect();
+  if (!box.width) return;
+  const towerLeft = box.left + box.width * (106 / 300) - 24;      // left leg, plus breathing room
+  const towerTop = box.top + box.height * (36 / 630);   // where the portal sits when the page is scrolled to the top
+  let hit = false;
+  document.querySelectorAll(".hero .ask, .hero .answer, .hero .sub, .hero .karl-note").forEach(el => {
+    const r = document.createRange(); r.selectNodeContents(el);
+    for (const line of r.getClientRects()) if (line.right > towerLeft && line.bottom + scrollY > towerTop) hit = true;
+  });
+  root.classList.toggle("no-tower", hit);
+}
+addEventListener("resize", () => { cancelAnimationFrame(fitTower.f); fitTower.f = requestAnimationFrame(fitTower); });
+document.fonts && document.fonts.ready.then(fitTower);
+fitTower();
+
 // Visibility, humidity and wind stay tucked away unless this visitor opens them.
 const reachEl = $(".reach"), detailsBtn = $("#details");
 function showDetails(on) {

@@ -48,8 +48,8 @@ function verdict(states) {
   if (hazy.length >= 3) return v("Sort of.", "A marine layer.", `A damp gray lid over ${listNames(hazy)}.`);
   if (gray.length + hazy.length >= 3) return v("Not really.", "Just gray.", "Cloudy, but no fog at ground level.");
   if (hazy.length) return v("Mostly no.", "Just a wisp.", `A bit of marine haze at ${listNames(hazy)}.`);
-  if (wet.length) return v("Nope.", "Karl's out.", "No fog anywhere along the line.");
-  return v("Nope.", "Karl's out.", "Clear from the coast to the East Bay.");
+  if (wet.length) return v("Nope.", "Karl's away.", "No fog anywhere along the line.");
+  return v("Nope.", "Karl's away.", "Clear from the coast to the East Bay.");
 }
 
 async function loadConditions() {

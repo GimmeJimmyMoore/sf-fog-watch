@@ -27,6 +27,8 @@ For each spot, the page asks [Open-Meteo](https://open-meteo.com/) for current c
 - **Overcast:** 85% cloud cover or more
 - **Clear:** none of the above
 
+The background follows along (fog, raindrops, clouds or blue sky, with the Golden Gate tower showing as much as the weather allows), and visitors can pick their own sky in the footer.
+
 The headline then follows where the fog is. For example, fog at Downtown and Oakland means "He's everywhere", and fog only in Pacifica means "Lurking on the coast". It's a model estimate for fun. The cams have the final word.
 
 ## Running it locally
