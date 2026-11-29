@@ -94,6 +94,32 @@ async function checkWeather() {
   }
 }
 
+// Live status, best source first:
+//  a) YouTube Data API, if a YT_API_KEY secret is set (exact answer, free quota)
+//  b) the watch page (YouTube often shows checkers a bot check instead)
+//  c) the live thumbnail: YouTube refreshes it every few minutes while a stream is live
+let apiLive = null;   // id -> "live" | "upcoming" | "none" | "gone"
+async function loadApiLive() {
+  if (!process.env.YT_API_KEY) return;
+  try {
+    const ids = cams.map(c => c.id).join(",");
+    const r = await get(`https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${ids}&key=${process.env.YT_API_KEY}`);
+    if (r.status !== 200) { headsUp.push(`The YouTube API key didn't work (answered ${r.status}).`); return; }
+    const items = (await r.json()).items || [];
+    apiLive = Object.fromEntries(cams.map(c => [c.id, "gone"]));
+    for (const it of items) apiLive[it.id] = it.snippet?.liveBroadcastContent || "none";
+  } catch (e) { headsUp.push(`Couldn't reach the YouTube API (${e.message}).`); }
+}
+async function liveFromThumb(id) {
+  try {
+    const r = await get(`https://i.ytimg.com/vi/${id}/hqdefault_live.jpg`, { method: "HEAD" });
+    const lm = Date.parse(r.headers.get("last-modified") || "");
+    const mins = lm ? Math.round((Date.now() - lm) / 60000) : null;
+    if (r.status === 200 && mins !== null && mins <= 120) return { live: true, note: `live preview updated ${mins} min ago` };
+    return { live: null, note: `live preview ${r.status}${mins !== null ? `, ${mins} min old` : ""}` };
+  } catch (e) { return { live: null, note: "" }; }
+}
+
 // 3. Every cam: still on YouTube, still allowed on other sites, still live
 async function checkCam(cam) {
   const tag = featured.has(cam.id) ? " (featured)" : "";
@@ -111,16 +137,24 @@ async function checkCam(cam) {
     }
   } catch (e) { /* fall through to the live check */ }
   // Live right now? Read the watch page. YouTube sometimes shows a bot check instead; then we can't tell.
-  let live = null;
-  try {
+  let live = null, how = "";
+  if (apiLive) {
+    const v = apiLive[cam.id];
+    if (v === "gone") {
+      problems.push({ key: `gone-${cam.id}`, text: `**${name}**: YouTube says this video no longer exists. Needs a replacement.` });
+      rows.push([name, "❌", "video gone"]); return;
+    }
+    live = v === "live"; how = "YouTube API";
+  } else try {
     const r = await get(`https://www.youtube.com/watch?v=${cam.id}&hl=en&gl=US`, { headers: { "Accept-Language": "en-US,en;q=0.9", Cookie: "CONSENT=YES+1; SOCS=CAI" } });
     const page = await r.text();
     if (/"isLiveNow":\s*true/.test(page)) live = true;
     else if (/"isLiveNow":\s*false/.test(page)) live = false;
   } catch (e) { /* unknown */ }
+  if (live === null) { const t = await liveFromThumb(cam.id); live = t.live; how = t.note; }
   if (live === true) {
     delete state.notLiveSince[cam.id];
-    rows.push([name, "✅", "live"]);
+    rows.push([name, "✅", how && how !== "YouTube API" ? `live (${how})` : "live"]);
   } else if (live === false) {
     const since = state.notLiveSince[cam.id] ||= now.toISOString();
     const hours = (now - new Date(since)) / 36e5;
@@ -132,24 +166,25 @@ async function checkCam(cam) {
       rows.push([name, "⚠️", "not live right now"]);
     }
   } else {
-    rows.push([name, "❔", "YouTube didn't show live status to the checker today"]);
+    rows.push([name, "❔", `couldn't tell if it's live${how ? ` (${how})` : ""}`]);
   }
 }
 
+await loadApiLive();
 await checkSite();
 await checkWeather();
 for (const cam of cams) await checkCam(cam);
 const unknown = rows.filter(r => r[1] === "❔").length;
-if (unknown >= Math.max(3, cams.length / 2)) headsUp.push(`YouTube hid live status for ${unknown} cams today (it sometimes shows checkers a bot check), so those weren't checked.`);
+if (unknown >= Math.max(3, cams.length / 2)) headsUp.push(`Couldn't confirm live status for ${unknown} cams today. Adding a free YouTube API key (repo secret YT_API_KEY) makes this check exact.`);
 if (!cams.length || !stations.length) problems.push({ key: "parse", text: "The checker couldn't find the cam list or weather points in index.html. If the page code changed shape, the checker needs an update." });
 
 // Report
 const date = now.toLocaleDateString("en-US", { timeZone: "America/Los_Angeles", weekday: "short", month: "short", day: "numeric", year: "numeric" });
 const signature = problems.map(p => p.key).sort().join(",");
-const liveCount = rows.filter(r => r[2] === "live").length;
+const liveCount = rows.filter(r => String(r[2]).startsWith("live")).length;
 const summary = problems.length
   ? `${problems.length} thing${problems.length > 1 ? "s" : ""} need${problems.length > 1 ? "" : "s"} a look`
-  : `all clear · ${liveCount} of ${cams.length} cams confirmed live`;
+  : `all clear · ${liveCount} of ${cams.length} cams confirmed live` + (unknown ? `, ${unknown} couldn't be checked` : "");
 const md = [
   `**Karl Cams check, ${date}:** ${summary}`, "",
   ...(problems.length ? ["### Needs a look", ...problems.map(p => `- ${p.text}`), ""] : []),

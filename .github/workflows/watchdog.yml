@@ -39,6 +39,8 @@ jobs:
 
       - name: Run the checks
         id: check
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}   # optional; makes the live check exact
         run: node scripts/watchdog.mjs
 
       - name: Remember what this check saw
@@ -75,6 +77,8 @@ jobs:
           EVENT: ${{ github.event_name }}
           SUMMARY: ${{ steps.check.outputs.summary }}
         run: |
+          # Mondays on schedule, or when run by hand; not on runs started by code changes
+          if [ "$EVENT" = "push" ]; then exit 0; fi
           if [ "$EVENT" = "schedule" ] && [ "$(TZ=America/Los_Angeles date +%u)" != 1 ]; then exit 0; fi
           echo "- $(TZ=America/Los_Angeles date +%Y-%m-%d) · daily check: $SUMMARY" >> STATUS.md
           git config user.name "github-actions[bot]"
