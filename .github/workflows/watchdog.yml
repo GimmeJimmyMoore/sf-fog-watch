@@ -55,12 +55,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           STATUS: ${{ steps.check.outputs.status }}
           SIG: ${{ steps.check.outputs.signature }}
+          OWNER: ${{ github.repository_owner }}
         run: |
           gh label create watchdog --color C0362C --description "Opened by the daily check" --force >/dev/null
           open=$(gh issue list --label watchdog --state open --json number --jq '.[0].number // empty')
           if [ "$STATUS" = "problem" ]; then
             if [ -z "$open" ]; then
-              gh issue create --title "Karl Cams: something needs a look" --label watchdog --body-file report.md
+              # Assigned to the owner so GitHub Mobile sends a push alert (it doesn't push plain new issues)
+              gh issue create --title "Karl Cams: something needs a look" --label watchdog --assignee "$OWNER" --body-file report.md
             else
               old=$(gh issue view "$open" --json body --jq .body | grep -o 'sig: [^ ]*' | head -1 | cut -d' ' -f2)
               gh issue edit "$open" --body-file report.md
