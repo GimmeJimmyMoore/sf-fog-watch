@@ -1,0 +1,53 @@
+# Karl Cams: status and decisions
+
+The one place that records how sfkarlcams.com is kept up, the rules it follows and what's been decided. Anyone (or any agent) changing the site reads this first and adds to it after.
+
+- **Live site:** https://sfkarlcams.com (GitHub Pages, from the `main` branch)
+- **iPhone widget:** `widget/` (a Scriptable script that reads the same weather points)
+
+## How it's kept up
+
+1. **Daily check** (`.github/workflows/watchdog.yml`, free on GitHub). Every morning it checks that the site loads over HTTPS, the weather service answers, and every cam is still on YouTube, still allowed on other sites and still live. If something breaks, it opens a GitHub issue labeled `watchdog`. It updates that issue only when the problem changes, and closes it once everything passes again. A cam has to be off for two checks in a row before it counts, so a short outage doesn't trigger an alert. Every Monday it adds a line to the log at the bottom of this file, which also keeps GitHub from pausing the schedule (GitHub pauses scheduled checks in public repos after 60 days with no activity).
+2. **Monthly review by Claude** (a scheduled task on the 1st of each month). It reads this file, the open `watchdog` issues and the code, checks whether YouTube's or Open-Meteo's rules changed, looks for replacements for dead cams, and sends recommendations. It changes nothing without approval.
+
+## Rules the site follows (don't break these)
+
+**YouTube embedded players** ([Required Minimum Functionality](https://developers.google.com/youtube/terms/required-minimum-functionality), [Developer Policies](https://developers.google.com/youtube/terms/developer-policies))
+- Only one player may start on its own at a time, and only once more than half of it is visible. Any other cam plays only after a tap.
+- Nothing may sit on top of any part of a player (no overlays, labels or tap layers). The LIVE tag lives in the caption.
+- Players must be at least 200×200 pixels (`.frame { min-height: 200px }`).
+- The site needs a privacy page that says it uses YouTube API Services and links the Google Privacy Policy and YouTube's Terms of Service (`privacy.html`).
+- Embeds use `youtube-nocookie.com` (YouTube's privacy-enhanced mode).
+
+**Open-Meteo weather** ([terms](https://open-meteo.com/en/terms), [licence](https://open-meteo.com/en/licence))
+- The free tier is for non-commercial use only: no ads or subscriptions (a tip jar is fine). Adding ads means moving to a paid plan.
+- Every place the data appears credits "Weather data by Open-Meteo.com" with a link, plus the CC BY 4.0 licence.
+- Limits (under 10,000 calls a day) apply per IP address, so each visitor counts separately.
+- The page gives up on the weather after 12 seconds, says why, and retries a minute later.
+
+**Privacy and accessibility**
+- No analytics, accounts or cookies of our own. Layout choices stay in the visitor's browser (local storage).
+- Text keeps a 4.5:1 contrast ratio in light and dark mode.
+
+## Decisions (final)
+
+- 2026-11-28: Security audit passed (no keys or secrets in the code or its history, nothing collected about visitors).
+- 2026-11-28: Launch fixes shipped: one cam autoplays at a time, nothing over the players, 200px minimum, privacy & terms page, Open-Meteo credit, contrast fixes.
+- 2026-11-28: The weather request times out after 12 seconds and retries instead of sitting on "Checking the sky…".
+- 2026-11-29: Upkeep is a free daily check on GitHub plus a monthly review by Claude.
+
+## Open questions
+
+- 2026-11-28: On one iPhone (Chrome), the headline sat on "Checking the sky…". The first daily check will show whether the weather service answers from outside that phone.
+
+## Polish later
+
+- README and a license on GitHub (Reddit visitors will click through to the code).
+- Host the fonts on the site itself instead of loading them from Google Fonts (stricter privacy for EU visitors).
+- Credit Open-Meteo inside the iPhone widget.
+- Hide or rename "Edit cams" for visitors (it only changes their own browser).
+
+## Weekly log
+
+Lines below are added by the daily check every Monday.
+

@@ -1,0 +1,84 @@
+# Karl Cams daily check: site, HTTPS, weather service and every cam.
+# Opens a GitHub issue when something breaks, updates it if the problem changes,
+# and closes it once everything passes again. Adds a line to STATUS.md every Monday.
+name: Daily check
+
+on:
+  schedule:
+    - cron: "40 14 * * *"   # 6:40 AM Pacific in winter, 7:40 in summer
+  workflow_dispatch:         # "Run workflow" button on the Actions tab
+  push:
+    branches: [main]
+    paths: [".github/workflows/watchdog.yml", "scripts/watchdog.mjs"]
+
+permissions:
+  contents: write   # to add the weekly line to STATUS.md
+  issues: write     # to open, update and close the alert issue
+
+concurrency:
+  group: watchdog
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Restore what the last check saw
+        uses: actions/cache/restore@v4
+        with:
+          path: .watchdog
+          key: watchdog-${{ github.run_id }}
+          restore-keys: watchdog-
+
+      - name: Run the checks
+        id: check
+        run: node scripts/watchdog.mjs
+
+      - name: Remember what this check saw
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .watchdog
+          key: watchdog-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Open, update or close the alert issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATUS: ${{ steps.check.outputs.status }}
+          SIG: ${{ steps.check.outputs.signature }}
+        run: |
+          gh label create watchdog --color C0362C --description "Opened by the daily check" --force >/dev/null
+          open=$(gh issue list --label watchdog --state open --json number --jq '.[0].number // empty')
+          if [ "$STATUS" = "problem" ]; then
+            if [ -z "$open" ]; then
+              gh issue create --title "Karl Cams: something needs a look" --label watchdog --body-file report.md
+            else
+              old=$(gh issue view "$open" --json body --jq .body | grep -o 'sig: [^ ]*' | head -1 | cut -d' ' -f2)
+              gh issue edit "$open" --body-file report.md
+              # Only comment (which pings your phone) when the list of problems changed
+              if [ "$old" != "$SIG" ]; then gh issue comment "$open" --body-file report.md; fi
+            fi
+          elif [ -n "$open" ]; then
+            gh issue comment "$open" --body "All clear again. $(head -1 report.md)"
+            gh issue close "$open"
+          fi
+
+      - name: Add a line to the weekly status log
+        env:
+          EVENT: ${{ github.event_name }}
+          SUMMARY: ${{ steps.check.outputs.summary }}
+        run: |
+          if [ "$EVENT" = "schedule" ] && [ "$(TZ=America/Los_Angeles date +%u)" != 1 ]; then exit 0; fi
+          echo "- $(TZ=America/Los_Angeles date +%Y-%m-%d) · daily check: $SUMMARY" >> STATUS.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add STATUS.md
+          git commit -m "Status log: $SUMMARY"
+          git pull --rebase --quiet && git push
