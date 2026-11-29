@@ -20,7 +20,7 @@ const STATIONS = [
 function fogState(visMi, spreadF, cloud, rainIn = 0) {
   if (visMi < 1) return "foggy";
   if (rainIn >= 0.004) return "rain";
-  if (spreadF <= 2) return "foggy";
+  if (spreadF <= 2 && visMi < 5) return "foggy"; // saturated air only counts if you can't see far
   if (visMi < 5 || (spreadF <= 4 && cloud >= 70)) return "hazy";
   if (cloud >= 85) return "overcast";
   return "clear";

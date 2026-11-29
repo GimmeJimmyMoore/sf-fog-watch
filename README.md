@@ -21,7 +21,7 @@ Karl is what San Franciscans call their fog ([how he got the name](https://www.k
 
 For each spot, the page asks [Open-Meteo](https://open-meteo.com/) for current conditions:
 
-- **Fog:** visibility under 1 mile, or the air within 2°F of its dew point (unless it's raining)
+- **Fog:** visibility under 1 mile, or the air within 2°F of its dew point with visibility under 5 miles (unless it's raining)
 - **Rain:** it's raining there right now
 - **Marine layer:** visibility under 5 miles, or damp air under a mostly cloudy sky
 - **Overcast:** 85% cloud cover or more

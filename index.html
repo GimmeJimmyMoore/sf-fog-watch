@@ -275,7 +275,7 @@ textarea { width: 100%; min-height: 280px; font: 12px/1.6 var(--mono); backgroun
     <div class="track" id="track"></div>
     <div class="ends"><span>← Pacific</span><span>East Bay →</span></div>
     <button type="button" class="details-btn" id="details" aria-expanded="false" aria-controls="track">More details (visibility, humidity, wind)</button>
-    <div class="wx-note">Model estimates from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, refreshed every 10 minutes. "Fog" means visibility under 1 mile or the air within 2°F of its dew point. "Rain" means it's raining there right now; the rain chance is the highest for the next 6 hours. The cams below have the final word.</div>
+    <div class="wx-note">Model estimates from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, refreshed every 10 minutes. "Fog" means visibility under 1 mile, or the air within 2°F of its dew point with visibility under 5 miles. "Rain" means it's raining there right now; the rain chance is the highest for the next 6 hours. The cams below have the final word.</div>
   </section>
 
   <div class="wall-head">
@@ -602,7 +602,8 @@ const DROP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><p
 const WORD = { rain: "Rain", foggy: "Fog", hazy: "Marine layer", overcast: "Overcast", clear: "Clear" };
 const WEIGHT = { rain: .5, foggy: 1, hazy: .7, overcast: .4, clear: .12 };
 
-// Fog: can't see a mile, or the air is basically saturated.
+// Fog: can't see a mile, or the air is basically saturated AND visibility is cut to under 5 miles.
+// (Saturated air with a long view is low cloud or drizzle, not fog on the ground.)
 // Marine layer: hazy visibility, or damp air *under* a mostly cloudy sky (damp air alone,
 // common on hilltops on clear days, doesn't count).
 // Rain: it's actually raining there. Rain also saturates the air, so it beats the
@@ -610,7 +611,7 @@ const WEIGHT = { rain: .5, foggy: 1, hazy: .7, overcast: .4, clear: .12 };
 function fogState(visMi, spreadF, cloud, rainIn = 0) {
   if (visMi < 1) return "foggy";
   if (rainIn >= 0.004) return "rain";
-  if (spreadF <= 2) return "foggy";
+  if (spreadF <= 2 && visMi < 5) return "foggy";
   if (visMi < 5 || (spreadF <= 4 && cloud >= 70)) return "hazy";
   if (cloud >= 85) return "overcast";
   return "clear";

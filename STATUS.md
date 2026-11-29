@@ -43,9 +43,10 @@ The one place that records how sfkarlcams.com is kept up, the rules it follows a
 - 2026-11-29: New "Rain" state: when it's raining at a spot, rain beats the damp-air fog rule (visibility under 1 mile still counts as fog). If it's raining at 3+ spots with no fog, the headline is "Not Karl. Real rain." The widget uses the same logic.
 - 2026-11-29: Polish shipped: self-hosted fonts, "Edit cams" renamed "Pick your own cams" (explains it only changes your own browser), Open-Meteo credit in the widget, README and MIT license.
 
+- 2026-11-29: Damp air (within 2°F of the dew point) only counts as fog when visibility is also under 5 miles. With a long view it's low cloud or drizzle, so it falls through to marine layer (if cloudy) or clear. Visibility under 1 mile is always fog. Site and widget match.
+
 ## Open questions
 
-- 2026-11-29: The damp-air rule (air within 2°F of its dew point = fog) calls some spots "Fog" even when visibility is 10+ miles, e.g. on rainy days. Consider requiring low-ish visibility too.
 
 - 2026-11-28: On one iPhone (Chrome), the headline sat on "Checking the sky…". On 2026-11-29 the daily check got an answer from the weather service in 0.1s, so the service works; the page now gives up after 12s either way.
 
