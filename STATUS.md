@@ -69,3 +69,4 @@ Lines below are added by the daily check every Monday.
 
 - 2026-11-29 · first daily check: all clear (site, HTTPS, weather, all 11 cams on YouTube and embeddable; live status not checkable yet)
 - 2026-11-29 · daily check: all clear · 11 of 11 cams confirmed live
+- 2026-11-30 · daily check: 1 thing needs a look
