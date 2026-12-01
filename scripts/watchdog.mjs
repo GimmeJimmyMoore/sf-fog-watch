@@ -21,7 +21,15 @@ const stations = [...html.matchAll(/\{ name: "([^"]+)", lat: (-?[\d.]+), lon: (-
 
 const state = existsSync(STATE_FILE) ? JSON.parse(readFileSync(STATE_FILE, "utf8")) : {};
 state.notLiveSince ||= {};
+state.weatherFails ||= 0;   // weather checks failed in a row
 const now = new Date();
+
+// Node's fetch says only "fetch failed"; the real reason (timeout, refused, DNS) is in e.cause.
+const why = (e) => {
+  const c = e?.cause;
+  const detail = c && (c.code || c.message);
+  return detail && detail !== e.message ? `${e.message}: ${detail}` : e.message;
+};
 
 const problems = [];   // { key, text }  -> opens or updates the GitHub issue
 const headsUp = [];    // worth knowing, not worth a ping
@@ -53,15 +61,15 @@ async function checkSite() {
       rows.push(["Site", "✅", "loads, latest version"]);
     }
   } catch (e) {
-    problems.push({ key: "site-down", text: `The site didn't load (${e.message}).` });
-    rows.push(["Site", "❌", e.message]);
+    problems.push({ key: "site-down", text: `The site didn't load (${why(e)}).` });
+    rows.push(["Site", "❌", why(e)]);
   }
   for (const page of ["privacy.html", "widget/"]) {
     try {
       const r = await get(`${SITE}/${page}`);
       if (r.status !== 200) problems.push({ key: `page-${page}`, text: `${page} answered ${r.status}.` });
       rows.push([page, r.status === 200 ? "✅" : "❌", `answered ${r.status}`]);
-    } catch (e) { rows.push([page, "❌", e.message]); problems.push({ key: `page-${page}`, text: `${page} didn't load (${e.message}).` }); }
+    } catch (e) { rows.push([page, "❌", why(e)]); problems.push({ key: `page-${page}`, text: `${page} didn't load (${why(e)}).` }); }
   }
   try {
     const r = await get("http://sfkarlcams.com/", { redirect: "manual" });
@@ -69,7 +77,7 @@ async function checkSite() {
     const ok = r.status >= 300 && r.status < 400 && to.startsWith("https://");
     if (!ok) problems.push({ key: "https", text: "Plain http:// visits aren't sent to https://. Turn on \"Enforce HTTPS\" in the repo's Settings → Pages." });
     rows.push(["HTTPS", ok ? "✅" : "❌", ok ? "http:// redirects to https://" : `http:// answered ${r.status}`]);
-  } catch (e) { rows.push(["HTTPS", "❔", `couldn't check (${e.message})`]); }
+  } catch (e) { rows.push(["HTTPS", "❔", `couldn't check (${why(e)})`]); }
 }
 
 // 2. The weather service, asked exactly the way the page asks it
@@ -88,9 +96,18 @@ async function checkWeather() {
     if (good !== stations.length) throw new Error(`only ${good} of ${stations.length} places came back with visibility`);
     if (secs > 8) headsUp.push(`The weather service was slow today (${secs}s). The page gives up after 12s.`);
     rows.push(["Weather (Open-Meteo)", "✅", `${good} of ${stations.length} places, ${secs}s`]);
+    state.weatherFails = 0;
   } catch (e) {
-    problems.push({ key: "weather", text: `The weather service didn't answer properly (${e.message}). The page will show "Can't tell right now."` });
-    rows.push(["Weather (Open-Meteo)", "❌", e.message]);
+    // Open-Meteo's free service has short outages, and the page retries every minute on its own,
+    // so one failed check is only a heads-up. Two in a row opens the alert.
+    state.weatherFails += 1;
+    if (state.weatherFails >= 2) {
+      problems.push({ key: "weather", text: `The weather service didn't answer properly, ${state.weatherFails} checks in a row (${why(e)}). The page will show "Can't tell right now."` });
+      rows.push(["Weather (Open-Meteo)", "❌", `${why(e)} (${state.weatherFails} checks in a row)`]);
+    } else {
+      headsUp.push(`The weather service didn't answer this time (${why(e)}). It often has short outages; if it fails again at the next check, this becomes a problem.`);
+      rows.push(["Weather (Open-Meteo)", "⚠️", why(e)]);
+    }
   }
 }
 
@@ -108,7 +125,7 @@ async function loadApiLive() {
     const items = (await r.json()).items || [];
     apiLive = Object.fromEntries(cams.map(c => [c.id, "gone"]));
     for (const it of items) apiLive[it.id] = it.snippet?.liveBroadcastContent || "none";
-  } catch (e) { headsUp.push(`Couldn't reach the YouTube API (${e.message}).`); }
+  } catch (e) { headsUp.push(`Couldn't reach the YouTube API (${why(e)}).`); }
 }
 async function liveFromThumb(id) {
   try {

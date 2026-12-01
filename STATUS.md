@@ -7,7 +7,7 @@ The one place that records how sfkarlcams.com is kept up, the rules it follows a
 
 ## How it's kept up
 
-1. **Daily check** (`.github/workflows/watchdog.yml`, free on GitHub). Every morning it checks that the site loads over HTTPS, the weather service answers, and every cam is still on YouTube, still allowed on other sites and still live. If something breaks, it opens a GitHub issue labeled `watchdog` and assigns it to the repo owner, so GitHub Mobile sends a push alert. It updates that issue only when the problem changes, and closes it once everything passes again. A cam has to be off for two checks in a row before it counts, so a short outage doesn't trigger an alert. Every Monday it adds a line to the log at the bottom of this file, which also keeps GitHub from pausing the schedule (GitHub pauses scheduled checks in public repos after 60 days with no activity).
+1. **Daily check** (`.github/workflows/watchdog.yml`, free on GitHub). Every morning it checks that the site loads over HTTPS, the weather service answers, and every cam is still on YouTube, still allowed on other sites and still live. If something breaks, it opens a GitHub issue labeled `watchdog` and assigns it to the repo owner, so GitHub Mobile sends a push alert. It updates that issue only when the problem changes, and closes it once everything passes again. A cam has to be off, or the weather service has to fail, two checks in a row before it counts, so a short outage doesn't trigger an alert (a single miss shows as a heads-up in the report). Every Monday it adds a line to the log at the bottom of this file, which also keeps GitHub from pausing the schedule (GitHub pauses scheduled checks in public repos after 60 days with no activity).
 2. **Monthly review by Claude** (a scheduled task on the 1st of each month). It reads this file, the open `watchdog` issues and the code, checks whether YouTube's or Open-Meteo's rules changed, looks for replacements for dead cams, and sends recommendations. It changes nothing without approval.
 
 ## Rules the site follows (don't break these)
@@ -53,6 +53,9 @@ The one place that records how sfkarlcams.com is kept up, the rules it follows a
 - 2026-11-29: Privacy page lists every choice kept in the browser, covers the iPhone widget, and disclaims any tie to the Golden Gate Bridge district.
 
 - 2026-11-29: The widget's background and header icon follow the same sky choice as the site (fog, rain, clouds, blue sky), with the same darker text on tinted skies.
+
+- 2026-12-01: The weather service now has to fail two daily checks in a row before the check opens an alert, like the cams. Open-Meteo's free service has frequent 10–15 minute outages, and a single one triggered a false alarm on 2026-11-30; the page already retries every minute on its own. Error messages now include the real reason (for example a connection timeout), not just "fetch failed".
+- 2026-12-01: The daily check uses current versions of GitHub's building blocks (actions/checkout@v7, actions/setup-node@v7, actions/cache@v6), off the retired Node 20.
 
 ## Open questions
 

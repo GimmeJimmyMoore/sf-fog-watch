@@ -24,14 +24,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
 
       - name: Restore what the last check saw
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: .watchdog
           key: watchdog-${{ github.run_id }}
@@ -45,7 +45,7 @@ jobs:
 
       - name: Remember what this check saw
         if: always()
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: .watchdog
           key: watchdog-${{ github.run_id }}-${{ github.run_attempt }}
