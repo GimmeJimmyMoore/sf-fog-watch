@@ -56,6 +56,7 @@ The one place that records how sfkarlcams.com is kept up, the rules it follows a
 
 - 2026-12-01: The weather service now has to fail two daily checks in a row before the check opens an alert, like the cams. Open-Meteo's free service has frequent 10–15 minute outages, and a single one triggered a false alarm on 2026-11-30; the page already retries every minute on its own. Error messages now include the real reason (for example a connection timeout), not just "fetch failed".
 - 2026-12-01: The daily check uses current versions of GitHub's building blocks (actions/checkout@v7, actions/setup-node@v7, actions/cache@v6), off the retired Node 20.
+- 2026-12-04: When Open-Meteo answers the daily check with "daily limit exceeded" (429), the check skips the weather that day instead of counting it as a failure. The limit is per internet address, and GitHub's computers share addresses with many other projects; visitors each use their own, so it says nothing about the site. This caused a false alarm on 2026-12-04 (issue #2).
 
 ## Open questions
 

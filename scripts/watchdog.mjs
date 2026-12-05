@@ -34,6 +34,7 @@ const why = (e) => {
 const problems = [];   // { key, text }  -> opens or updates the GitHub issue
 const headsUp = [];    // worth knowing, not worth a ping
 const rows = [];       // the full table
+let camUnknown = 0;    // cams whose live status couldn't be told
 
 async function get(url, opts = {}, tries = 2) {
   for (let i = 0; i < tries; i++) {
@@ -90,6 +91,14 @@ async function checkWeather() {
   try {
     const r = await get(url);
     const secs = ((Date.now() - t0) / 1000).toFixed(1);
+    if (r.status === 429) {
+      // Open-Meteo's free limit is per internet address. GitHub's computers share addresses with
+      // many other projects, so this one can be over the limit before the check even asks.
+      // Visitors each use their own address, so it says nothing about the site: skip, don't count.
+      headsUp.push("Couldn't check the weather service today: GitHub's shared internet address was already over Open-Meteo's free daily limit. Visitors each have their own address, so the site isn't affected.");
+      rows.push(["Weather (Open-Meteo)", "❔", "couldn't check (GitHub's shared address hit Open-Meteo's daily limit)"]);
+      return;
+    }
     if (r.status !== 200) throw new Error(`answered ${r.status}: ${(await r.text()).slice(0, 120)}`);
     const data = [].concat(await r.json());
     const good = data.filter(d => d?.current && typeof d.current.visibility === "number").length;
@@ -183,6 +192,7 @@ async function checkCam(cam) {
       rows.push([name, "⚠️", "not live right now"]);
     }
   } else {
+    camUnknown++;
     rows.push([name, "❔", `couldn't tell if it's live${how ? ` (${how})` : ""}`]);
   }
 }
@@ -191,7 +201,7 @@ await loadApiLive();
 await checkSite();
 await checkWeather();
 for (const cam of cams) await checkCam(cam);
-const unknown = rows.filter(r => r[1] === "❔").length;
+const unknown = camUnknown;   // cams only; the summary line talks about cams
 if (unknown >= Math.max(3, cams.length / 2)) headsUp.push(`Couldn't confirm live status for ${unknown} cams today. Adding a free YouTube API key (repo secret YT_API_KEY) makes this check exact.`);
 if (!cams.length || !stations.length) problems.push({ key: "parse", text: "The checker couldn't find the cam list or weather points in index.html. If the page code changed shape, the checker needs an update." });
 
