@@ -3,8 +3,14 @@
 // Small: headline + fog track. Medium/Large: adds station names, temps and rain chances.
 // Weather data by Open-Meteo.com (CC BY 4.0).
 // Tap the widget to open Karl Cams.
+// Keeps itself up to date: about once a day it downloads the latest copy of this
+// script from sfkarlcams.com and replaces its own code (see selfUpdate below).
+
+// Raise this by 1 whenever this file changes, or phones won't pick up the change.
+const VERSION = 2;
 
 const SITE = "https://sfkarlcams.com";
+const SCRIPT_URL = `${SITE}/widget/karl-cams-widget.js`;
 
 // Weather points along the fog's usual path, coast to bay (same as the site).
 const STATIONS = [
@@ -222,6 +228,52 @@ function build(family, rows, error) {
   return w;
 }
 
+// ---------- Self-update ----------
+
+const CHECK_KEY = "karl-cams-next-update-check";
+const DAY = 24 * 60 * 60 * 1000;
+
+// Reads the version number out of a downloaded copy of this script.
+function versionOf(code) {
+  const m = /^const VERSION = (\d+);$/m.exec(code || "");
+  return m ? Number(m[1]) : 0;
+}
+
+// Only accept something that is clearly a newer, complete Karl Cams widget.
+function looksValid(code) {
+  return typeof code === "string" &&
+    code.startsWith("// Karl Cams widget for Scriptable") &&
+    code.includes("async function main()") &&
+    code.includes("Script.complete()") &&
+    versionOf(code) > VERSION;
+}
+
+// About once a day: fetch the latest script and, if it's newer, overwrite this one.
+// The new code takes over on the widget's next refresh. Offline or a bad download:
+// keep the current copy and try again in 2 hours. Never throws.
+async function selfUpdate(now = Date.now()) {
+  try {
+    const due = Number(Keychain.contains(CHECK_KEY) ? Keychain.get(CHECK_KEY) : 0);
+    if (now < due) return "not-due";
+    Keychain.set(CHECK_KEY, String(now + 2 * 60 * 60 * 1000));
+    const req = new Request(SCRIPT_URL);
+    req.timeoutInterval = 10;
+    const code = await req.loadString();
+    if (!req.response || req.response.statusCode !== 200) return "failed";
+    Keychain.set(CHECK_KEY, String(now + DAY));
+    if (!looksValid(code)) return "up-to-date";
+    let fm = FileManager.local();
+    try {
+      const cloud = FileManager.iCloud();
+      if (module.filename.startsWith(cloud.documentsDirectory())) fm = cloud;
+    } catch (e) { /* iCloud is off: the script lives on the phone */ }
+    fm.writeString(module.filename, code);
+    return "updated";
+  } catch (e) {
+    return "failed";
+  }
+}
+
 async function main() {
   const family = config.widgetFamily || "medium";
   let rows = null, error = false;
@@ -236,6 +288,7 @@ async function main() {
   } else {
     await w.presentMedium();
   }
+  await selfUpdate();
 }
 
 // Runs inside Scriptable; elsewhere (tests) only the functions above are loaded.
