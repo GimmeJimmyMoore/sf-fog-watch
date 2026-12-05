@@ -5,6 +5,15 @@ The one place that records how sfkarlcams.com is kept up, the rules it follows a
 - **Live site:** https://sfkarlcams.com (GitHub Pages, from the `main` branch)
 - **iPhone widget:** `widget/` (a Scriptable script that reads the same weather points)
 
+## Where things stand
+
+Latest handoff, 2026-12-04. Each handoff replaces this section.
+
+- **Done:** December monthly review (all 11 cams live; YouTube's and Open-Meteo's rules unchanged). Watchdog alerts #1 and #2 were false alarms from GitHub's side, and the Dec 1 and Dec 4 fixes below stop them. Both are closed.
+- **In progress:** nothing.
+- **Next step:** decide whether the widget should update itself (see Open questions).
+- **Keep an eye on:** GitHub's free scheduler runs the daily check hours late. Open-Meteo sometimes times out or rate-limits GitHub's shared addresses; the check now allows for both.
+
 ## How it's kept up
 
 1. **Daily check** (`.github/workflows/watchdog.yml`, free on GitHub). Every morning it checks that the site loads over HTTPS, the weather service answers, and every cam is still on YouTube, still allowed on other sites and still live. If something breaks, it opens a GitHub issue labeled `watchdog` and assigns it to the repo owner, so GitHub Mobile sends a push alert. It updates that issue only when the problem changes, and closes it once everything passes again. A cam has to be off, or the weather service has to fail, two checks in a row before it counts, so a short outage doesn't trigger an alert (a single miss shows as a heads-up in the report). Every Monday it adds a line to the log at the bottom of this file, which also keeps GitHub from pausing the schedule (GitHub pauses scheduled checks in public repos after 60 days with no activity).
@@ -62,6 +71,7 @@ The one place that records how sfkarlcams.com is kept up, the rules it follows a
 
 
 - 2026-11-28: On one iPhone (Chrome), the headline sat on "Checking the sky…". On 2026-11-29 the daily check got an answer from the weather service in 0.1s, so the service works; the page now gives up after 12s either way.
+- 2026-12-01: Should the iPhone widget update itself, so people don't re-paste the script after each change? Recommended: once a day it checks sfkarlcams.com for a newer version and replaces its own code, keeping its current copy if the phone is offline or the download looks wrong. It would need a version number, a line on the privacy page, and everyone pasting the script one last time. Waiting on a decision.
 
 ## Polish later
 
