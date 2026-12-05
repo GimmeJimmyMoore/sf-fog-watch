@@ -7,11 +7,11 @@ The one place that records how sfkarlcams.com is kept up, the rules it follows a
 
 ## Where things stand
 
-Latest handoff, 2026-12-04. Each handoff replaces this section.
+Latest handoff, 2026-12-05. Each handoff replaces this section.
 
 - **Done:** December monthly review (all 11 cams live; YouTube's and Open-Meteo's rules unchanged). Watchdog alerts #1 and #2 were false alarms from GitHub's side, and the Dec 1 and Dec 4 fixes below stop them. Both are closed.
 - **In progress:** nothing.
-- **Next step:** decide whether the widget should update itself (see Open questions).
+- **Next step:** Jimmy pastes the widget script on his phone one last time and checks it still works. From then on it updates itself.
 - **Keep an eye on:** GitHub's free scheduler runs the daily check hours late. Open-Meteo sometimes times out or rate-limits GitHub's shared addresses; the check now allows for both.
 
 ## How it's kept up
@@ -38,6 +38,9 @@ Latest handoff, 2026-12-04. Each handoff replaces this section.
 - No analytics, accounts or cookies of our own. Layout choices stay in the visitor's browser (local storage).
 - Text keeps a 4.5:1 contrast ratio in light and dark mode. Nothing decorative (like the tower) may sit behind the headline text.
 - Fonts are served from the site itself (`fonts/`, SIL OFL), not Google Fonts. Don't add third-party font or script hosts.
+
+**iPhone widget updates**
+- Every change to `widget/karl-cams-widget.js` must raise `const VERSION = N;` by 1, or phones won't pick it up. Keep the first line, that `VERSION` line's exact form, `async function main()` and `Script.complete()`: the widget checks for them before it replaces itself.
 
 ## Decisions (final)
 
@@ -66,12 +69,12 @@ Latest handoff, 2026-12-04. Each handoff replaces this section.
 - 2026-12-01: The weather service now has to fail two daily checks in a row before the check opens an alert, like the cams. Open-Meteo's free service has frequent 10–15 minute outages, and a single one triggered a false alarm on 2026-11-30; the page already retries every minute on its own. Error messages now include the real reason (for example a connection timeout), not just "fetch failed".
 - 2026-12-01: The daily check uses current versions of GitHub's building blocks (actions/checkout@v7, actions/setup-node@v7, actions/cache@v6), off the retired Node 20.
 - 2026-12-04: When Open-Meteo answers the daily check with "daily limit exceeded" (429), the check skips the weather that day instead of counting it as a failure. The limit is per internet address, and GitHub's computers share addresses with many other projects; visitors each use their own, so it says nothing about the site. This caused a false alarm on 2026-12-04 (issue #2).
+- 2026-12-05: The iPhone widget updates itself. About once a day it downloads `widget/karl-cams-widget.js` from sfkarlcams.com and, if that copy has a higher `VERSION`, replaces its own script (the new code runs from the next refresh). Offline, an error page or a cut-off file: it keeps its copy and tries again in 2 hours. Widget starts at version 2. The privacy page and install page say so, and the install page asks current users to paste the script one last time.
 
 ## Open questions
 
 
 - 2026-11-28: On one iPhone (Chrome), the headline sat on "Checking the sky…". On 2026-11-29 the daily check got an answer from the weather service in 0.1s, so the service works; the page now gives up after 12s either way.
-- 2026-12-01: Should the iPhone widget update itself, so people don't re-paste the script after each change? Recommended: once a day it checks sfkarlcams.com for a newer version and replaces its own code, keeping its current copy if the phone is offline or the download looks wrong. It would need a version number, a line on the privacy page, and everyone pasting the script one last time. Waiting on a decision.
 
 ## Polish later
 
